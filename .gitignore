@@ -1,0 +1,16 @@
+# Runtime CSV files created by init_data.py (only seed/ is committed)
+data/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Local settings
+.env
+
+# Editors and OS
+.vscode/
+.DS_Store
+Thumbs.db

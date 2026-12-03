@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <div class="card bb-card">
+    <div class="card-body">
+      <h1 class="h4">{{ title }}</h1>
+      <p class="text-muted mb-0">This page is under construction by {{ owner }} ({{ frs }}).</p>
+    </div>
+  </div>
+{% endblock %}

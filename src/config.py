@@ -1,0 +1,20 @@
+"""Project settings shared by every part of BridgeBudget."""
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Secret key that signs the session cookie. Set a real value in production.
+SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")
+
+# Where the app reads and writes its CSV files while running (not committed).
+DATA_DIR = os.path.join(BASE_DIR, "data")
+
+# Clean sample CSV files (committed). init_data.py copies them into DATA_DIR.
+SEED_DIR = os.path.join(BASE_DIR, "seed")
+
+# FR-02: the session ends after 30 minutes without activity.
+SESSION_TIMEOUT_MINUTES = 30
+
+# Development only: user id used when nobody is logged in, so every member can
+# test their pages before the login page exists. Set to None once FR-02 is done.
+DEV_USER_ID = 1

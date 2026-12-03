@@ -1,0 +1,38 @@
+/* Shared look for every page. Use Bootstrap classes first; add here only
+   what all pages need. Page-specific styles go in your own css file. */
+
+:root {
+  --bb-primary: #2a9d8f;
+  --bb-primary-dark: #21867a;
+  --bb-dark: #1f2d3d;
+}
+
+body {
+  background-color: #f6f8fa;
+}
+
+.bb-navbar {
+  background-color: var(--bb-dark);
+}
+
+.btn-primary {
+  background-color: var(--bb-primary);
+  border-color: var(--bb-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--bb-primary-dark);
+  border-color: var(--bb-primary-dark);
+}
+
+.bb-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
