@@ -1,0 +1,8 @@
+income_id,user_id,source,amount,income_date,note,created_at,updated_at
+1,1,salary,8000.00,2026-10-01,October salary,2026-10-01 09:00:00,2026-10-01 09:00:00
+2,1,freelance,1500.00,2026-10-15,Logo design project,2026-10-15 18:30:00,2026-10-15 18:30:00
+3,1,salary,8000.00,2026-11-01,November salary,2026-11-01 09:00:00,2026-11-01 09:00:00
+4,1,allowance,500.00,2026-11-10,Monthly allowance,2026-11-10 12:00:00,2026-11-10 12:00:00
+5,1,freelance,2200.00,2026-11-20,Website for a client,2026-11-20 20:15:00,2026-11-20 20:15:00
+6,2,salary,6500.00,2026-11-01,November salary,2026-11-01 09:00:00,2026-11-01 09:00:00
+7,2,other,300.00,2026-11-25,Sold old books,2026-11-25 16:00:00,2026-11-25 16:00:00
