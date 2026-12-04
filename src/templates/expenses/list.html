@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">My Expenses</h1>
+    <a class="btn btn-primary" href="{{ url_for('expense.add_expense') }}">+ Add Expense</a>
+  </div>
+
+  {% if recently_deleted %}
+    {% for e in recently_deleted %}
+      <div class="alert alert-warning d-flex justify-content-between align-items-center">
+        <span>&ldquo;{{ e.title }}&rdquo; was deleted.</span>
+        <form method="post" action="{{ url_for('expense.undo_delete', expense_id=e.id) }}" class="mb-0">
+          <button type="submit" class="btn btn-sm btn-outline-dark">Undo</button>
+        </form>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card bb-card">
+    <div class="card-body p-0">
+      <table class="table table-striped align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Title</th>
+            <th class="text-end">Amount</th>
+            <th>Payment</th>
+            <th>Note</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in expenses %}
+            <tr>
+              <td>{{ e.expense_date }}</td>
+              <td>{{ e.title }}</td>
+              <td class="text-end">{{ "%.2f"|format(e.amount) }}</td>
+              <td>{{ e.payment_method }}</td>
+              <td>{{ e.note }}</td>
+              <td class="text-end">
+                {% if not e.is_from_shared_bill %}
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('expense.edit_expense', expense_id=e.id) }}">Edit</a>
+                  <form method="post" action="{{ url_for('expense.delete_expense', expense_id=e.id) }}"
+                        class="d-inline" onsubmit="return confirm('Delete this expense?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                {% else %}
+                  <span class="badge text-bg-secondary">from shared bill</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-3">No expenses yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer text-end fw-semibold">
+      Total: {{ "%.2f"|format(total) }}
+    </div>
+  </div>
+{% endblock %}
