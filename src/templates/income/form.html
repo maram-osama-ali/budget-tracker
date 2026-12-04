@@ -26,7 +26,7 @@
             <input class="form-control" id="income_date" name="income_date" type="date" value="{{ form.get('income_date', '') }}" required>
           </div>
           <div class="mb-3">
-            <label class="form-label" for="note">Note (optional)</label>
+            <label class="form-label" for="note" id="note-label">Note (optional)</label>
             <textarea class="form-control" id="note" name="note" rows="3" maxlength="500">{{ form.get('note', '') }}</textarea>
           </div>
           <div class="d-flex gap-2">
@@ -38,4 +38,27 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const source = document.getElementById("source");
+  const note = document.getElementById("note");
+  const noteLabel = document.getElementById("note-label");
+
+  function updateNote() {
+    if (source.value === "other") {
+      noteLabel.textContent = "What is the source?";
+      note.placeholder = "For example: gift, sold my old phone";
+      note.required = true;
+    } else {
+      noteLabel.textContent = "Note (optional)";
+      note.placeholder = "";
+      note.required = false;
+    }
+  }
+
+  source.addEventListener("change", updateNote);
+  updateNote();
+</script>
 {% endblock %}

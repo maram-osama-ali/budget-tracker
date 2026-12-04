@@ -45,6 +45,9 @@ class Income:
         except ValueError:
             errors.append("Enter a valid date.")
 
+        if source == "other" and note == "":
+            errors.append("Write the source of this income.")
+
         if len(note) > 500:
             errors.append("Note can be at most 500 characters.")
 
