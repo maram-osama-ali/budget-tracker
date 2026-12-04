@@ -5,15 +5,27 @@ Keep the blueprint variable name `expense_bp`, because app.py imports it.
 """
 
 from datetime import date, datetime
+from functools import wraps
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for, session
 
 from repositories.repository_factory import RepositoryFactory
 from core.session_helper import current_user_id
 
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Please log in first.", "error")
+            return redirect(url_for("auth.login"))
+        return view(*args, **kwargs)
+    return wrapped_view
+
+
 expense_bp = Blueprint("expense", __name__, url_prefix="/expenses")
 
-DATE_FORMAT = "%Y-%m-%d"  # matches an HTML <input type="date">
+DATE_FORMAT = "%Y-%m-%d"
 
 
 def _repo():
@@ -21,18 +33,11 @@ def _repo():
 
 
 def _categories_for_dropdown():
-    """Best-effort: falls back to a plain number input if Member 4
-    hasn't finished the category repository yet."""
-    try:
-        cat_repo = RepositoryFactory.get_repository("category")
-        return cat_repo.get_by_user(current_user_id())
-    except Exception:
-        return []
+    cat_repo = RepositoryFactory.get_repository("category")
+    return cat_repo.get_for_user(current_user_id())
 
 
 def _validate(form):
-    """FR-04 rules: amount > 0, title required, date not in the future,
-    category and payment method required. Returns (errors, cleaned_dict)."""
     errors = []
     title = form.get("title", "").strip()
     amount_raw = form.get("amount", "").strip()
@@ -79,6 +84,7 @@ def _validate(form):
 
 @expense_bp.route("/", endpoint="index")
 @expense_bp.route("/")
+@login_required
 def list_expenses():
     repo = _repo()
     user_id = current_user_id()
@@ -94,6 +100,7 @@ def list_expenses():
 
 
 @expense_bp.route("/add", methods=["GET", "POST"])
+@login_required
 def add_expense():
     if request.method == "POST":
         errors, cleaned = _validate(request.form)
@@ -124,6 +131,7 @@ def add_expense():
 
 
 @expense_bp.route("/<int:expense_id>/edit", methods=["GET", "POST"])
+@login_required
 def edit_expense(expense_id):
     repo = _repo()
     expense = repo.get_by_id(expense_id)
@@ -165,6 +173,7 @@ def edit_expense(expense_id):
 
 
 @expense_bp.route("/<int:expense_id>/delete", methods=["POST"])
+@login_required
 def delete_expense(expense_id):
     repo = _repo()
     expense = repo.get_by_id(expense_id)
@@ -183,6 +192,7 @@ def delete_expense(expense_id):
 
 
 @expense_bp.route("/<int:expense_id>/undo", methods=["POST"])
+@login_required
 def undo_delete(expense_id):
     repo = _repo()
     expense = repo.get_by_id(expense_id)

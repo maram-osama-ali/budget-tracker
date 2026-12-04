@@ -24,7 +24,6 @@ class ExpenseRepository:
     def __init__(self):
         self.file = FileManager()
 
-    # ---------- read ----------
     def get_by_user(self, user_id, include_deleted=False):
         """Active expenses for one user, newest first."""
         rows = self.file.read_all(ENTITY)
@@ -48,7 +47,6 @@ class ExpenseRepository:
             if e.is_deleted and self.can_undo(e)
         ]
 
-    # ---------- write ----------
     def add(self, user_id, category_id, title, amount, expense_date,
             payment_method, note=""):
         """FR-04. Returns the new expense_id."""
