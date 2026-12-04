@@ -1,0 +1,189 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <h2>My Profile</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <div class="mb-3">
+            <label class="form-label">Profile Picture</label>
+
+            {% if user.get("avatar_path") %}
+                <div class="mb-2">
+                    <img
+                        src="{{ url_for('static', filename=user['avatar_path']) }}"
+                        alt="Profile Picture"
+                        width="100"
+                        height="100"
+                        style="object-fit: cover; border-radius: 50%;"
+                    >
+                </div>
+
+                <div class="form-check mb-2">
+                    <input
+                        type="checkbox"
+                        name="remove_avatar"
+                        value="yes"
+                        class="form-check-input"
+                        id="remove_avatar"
+                    >
+                    <label class="form-check-label" for="remove_avatar">
+                        Remove Profile Picture
+                    </label>
+                </div>
+            {% endif %}
+
+            <input
+                type="file"
+                name="avatar"
+                class="form-control"
+                accept=".png,.jpg,.jpeg,.gif,.webp"
+            >
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input
+                type="text"
+                name="full_name"
+                class="form-control"
+                value="{{ user['full_name'] }}"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input
+                type="email"
+                name="email"
+                class="form-control"
+                value="{{ user['email'] }}"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Current Password</label>
+            <input
+                type="password"
+                name="current_password"
+                class="form-control"
+            >
+            <small class="text-muted">
+                Required only if you want to change your email.
+            </small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Preferred Currency</label>
+            <select name="currency" class="form-select" required>
+                <option value="EGP" {% if user['currency'] == 'EGP' %}selected{% endif %}>EGP</option>
+                <option value="USD" {% if user['currency'] == 'USD' %}selected{% endif %}>USD</option>
+                <option value="EUR" {% if user['currency'] == 'EUR' %}selected{% endif %}>EUR</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Budget Month Start Day</label>
+            <input
+                type="number"
+                name="budget_month_start"
+                class="form-control"
+                min="1"
+                max="28"
+                value="{{ user['budget_month_start'] }}"
+                required
+            >
+        </div>
+
+        <hr>
+
+        <h4>Notification Preferences</h4>
+        <p class="text-muted">
+            Choose how you want to receive each notification.
+        </p>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Notification Type</th>
+                    <th>In-App</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>New Shared Bills</td>
+                    <td>
+                        <input type="checkbox" name="shared_bills_in_app"
+                        {% if notification_prefs.get('shared_bills', {}).get('in_app', false) %}checked{% endif %}>
+                    </td>
+                    <td>
+                        <input type="checkbox" name="shared_bills_email"
+                        {% if notification_prefs.get('shared_bills', {}).get('email', false) %}checked{% endif %}>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Invitations</td>
+                    <td>
+                        <input type="checkbox" name="invitations_in_app"
+                        {% if notification_prefs.get('invitations', {}).get('in_app', false) %}checked{% endif %}>
+                    </td>
+                    <td>
+                        <input type="checkbox" name="invitations_email"
+                        {% if notification_prefs.get('invitations', {}).get('email', false) %}checked{% endif %}>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Unpaid Amounts</td>
+                    <td>
+                        <input type="checkbox" name="unpaid_amounts_in_app"
+                        {% if notification_prefs.get('unpaid_amounts', {}).get('in_app', false) %}checked{% endif %}>
+                    </td>
+                    <td>
+                        <input type="checkbox" name="unpaid_amounts_email"
+                        {% if notification_prefs.get('unpaid_amounts', {}).get('email', false) %}checked{% endif %}>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Settlements</td>
+                    <td>
+                        <input type="checkbox" name="settlements_in_app"
+                        {% if notification_prefs.get('settlements', {}).get('in_app', false) %}checked{% endif %}>
+                    </td>
+                    <td>
+                        <input type="checkbox" name="settlements_email"
+                        {% if notification_prefs.get('settlements', {}).get('email', false) %}checked{% endif %}>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Budget Alerts</td>
+                    <td>
+                        <input type="checkbox" name="budget_alerts_in_app"
+                        {% if notification_prefs.get('budget_alerts', {}).get('in_app', false) %}checked{% endif %}>
+                    </td>
+                    <td>
+                        <input type="checkbox" name="budget_alerts_email"
+                        {% if notification_prefs.get('budget_alerts', {}).get('email', false) %}checked{% endif %}>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn btn-primary">
+            Save Changes
+        </button>
+
+    </form>
+</div>
+
+{% endblock %}
