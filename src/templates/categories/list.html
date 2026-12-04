@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Categories</h1>
+  <a class="btn btn-primary" href="{{ url_for('category.add') }}">Add category</a>
+</div>
+
+<div class="card bb-card mb-4">
+  <div class="card-body">
+    <h2 class="h5 mb-3">My categories</h2>
+    {% if custom %}
+    <ul class="list-group list-group-flush">
+      {% for category in custom %}
+      <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+        <span class="d-flex align-items-center gap-2">
+          <svg width="14" height="14"><circle cx="7" cy="7" r="7" fill="{{ category.color }}"/></svg>
+          {{ category.name }}
+        </span>
+        <span class="text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('category.edit', category_id=category.category_id) }}">Edit</a>
+          <a class="btn btn-sm btn-outline-danger" href="{{ url_for('category.delete', category_id=category.category_id) }}">Delete</a>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-muted mb-0">You haven't created any categories yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card bb-card">
+  <div class="card-body">
+    <h2 class="h5 mb-3">Default categories</h2>
+    <div class="d-flex flex-wrap gap-2">
+      {% for category in defaults %}
+      <span class="badge rounded-pill text-bg-light d-flex align-items-center gap-2 px-3 py-2">
+        <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="{{ category.color }}"/></svg>
+        {{ category.name }}
+      </span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

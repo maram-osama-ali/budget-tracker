@@ -18,3 +18,6 @@ SESSION_TIMEOUT_MINUTES = 30
 # Development only: user id used when nobody is logged in, so every member can
 # test their pages before the login page exists. Set to None once FR-02 is done.
 DEV_USER_ID = 1
+
+# Folder for uploaded profile pictures.
+UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")

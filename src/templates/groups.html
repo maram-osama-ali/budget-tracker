@@ -1,0 +1,325 @@
+
+{% extends "base.html" %}
+
+{% block title %}Groups{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="mb-4">
+    <h2 class="fw-bold">My Groups</h2>
+    <p class="text-muted">
+        Manage your groups and shared expenses.
+    </p>
+</div>
+
+
+<!-- Create New Group -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <h5 class="card-title mb-3">Create a New Group</h5>
+
+        <form method="POST" action="{{ url_for('group.create') }}">
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Group Name</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="name"
+                    name="name"
+                    placeholder="e.g. University Friends"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">
+                    Description
+                </label>
+                <textarea
+                    class="form-control"
+                    id="description"
+                    name="description"
+                    rows="2"
+                    placeholder="What is this group for?"
+                ></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="currency" class="form-label">Currency</label>
+                <select
+                    class="form-select"
+                    id="currency"
+                    name="currency"
+                    required
+                >
+                    <option value="">Choose currency</option>
+                    <option value="EGP">EGP - Egyptian Pound</option>
+                    <option value="USD">USD - US Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="GBP">GBP - British Pound</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Create Group
+            </button>
+
+        </form>
+    </div>
+</div>
+
+
+<!-- Join Existing Group -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <h5 class="card-title mb-3">Join an Existing Group</h5>
+
+        <form method="POST" action="{{ url_for('group.join') }}">
+
+            <div class="mb-3">
+                <label for="code" class="form-label">
+                    Invitation Code
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="code"
+                    name="code"
+                    maxlength="8"
+                    minlength="8"
+                    placeholder="Enter your 8-character code"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Join Group
+            </button>
+
+        </form>
+    </div>
+</div>
+
+
+<!-- Groups List -->
+<h4 class="fw-bold mb-3">Your Groups</h4>
+
+{% if groups %}
+
+    <div class="row g-3">
+
+        {% for group in groups %}
+
+            <div class="col-md-6">
+
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+
+                        <!-- Group Information -->
+                        <h5 class="card-title">
+                            {{ group.name }}
+                        </h5>
+
+                        <p class="text-muted">
+                            {{ group.description or "No description provided." }}
+                        </p>
+
+                        <p>
+                            <strong>Currency:</strong>
+                            {{ group.currency }}
+                        </p>
+
+                        <p>
+                            <strong>Your Role:</strong>
+                            <span class="badge bg-primary">
+                                {{ group.role }}
+                            </span>
+                        </p>
+
+                        <small class="text-muted">
+                            Created: {{ group.created_at }}
+                        </small>
+
+
+                        <!-- Admin Controls -->
+                        {% if group.role == "admin" %}
+
+                            <hr>
+
+                            <h6 class="fw-bold">Manage Group</h6>
+
+                            <!-- Rename Group -->
+                            <form
+                                method="POST"
+                                action="{{ url_for('group.rename', group_id=group.group_id) }}"
+                                class="mb-3"
+                            >
+
+                                <label class="form-label">
+                                    Rename Group
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        name="name"
+                                        value="{{ group.name }}"
+                                        required
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-outline-primary"
+                                    >
+                                        Rename
+                                    </button>
+
+                                </div>
+                            </form>
+
+
+                            <!-- Archive Group -->
+                            <form
+                                method="POST"
+                                action="{{ url_for('group.archive', group_id=group.group_id) }}"
+                                onsubmit="return confirm('Are you sure you want to archive this group?');"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-danger btn-sm"
+                                >
+                                    Archive Group
+                                </button>
+
+                            </form>
+
+
+                            <hr>
+
+
+                            <!-- Invite Members -->
+                            <h6 class="fw-bold">Invite Members</h6>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('group.invite', group_id=group.group_id) }}"
+                            >
+
+                                <div class="mb-2">
+
+                                    <label class="form-label">
+                                        Email (optional)
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        class="form-control"
+                                        name="email"
+                                        placeholder="member@example.com"
+                                    >
+
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-primary btn-sm"
+                                >
+                                    Generate Invitation Code
+                                </button>
+
+                            </form>
+
+
+                            <hr>
+
+
+                            <!-- Group Invitations -->
+                            <h6 class="fw-bold">Group Invitations</h6>
+
+                            {% if group.invitations %}
+
+                                {% for invitation in group.invitations %}
+
+                                    <div class="border rounded p-3 mb-2">
+
+                                        <p class="mb-1">
+                                            <strong>Code:</strong>
+                                            <code>{{ invitation.code }}</code>
+                                        </p>
+
+                                        <p class="mb-1">
+                                            <strong>Email:</strong>
+                                            {{ invitation.email or "Anyone with the code" }}
+                                        </p>
+
+                                        <p class="mb-1">
+                                            <strong>Status:</strong>
+                                            {{ invitation.status }}
+                                        </p>
+
+                                        <small class="text-muted">
+                                            Expires: {{ invitation.expires_at }}
+                                        </small>
+
+
+                                        <!-- Revoke Invitation -->
+                                        {% if invitation.status == "pending" %}
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for('group.revoke_invitation', invitation_id=invitation.invitation_id) }}"
+                                                class="mt-2"
+                                            >
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-outline-danger btn-sm"
+                                                >
+                                                    Revoke Invitation
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                <p class="text-muted">
+                                    No invitations created yet.
+                                </p>
+
+                            {% endif %}
+
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="alert alert-info">
+        You haven't joined any groups yet.
+        Create your first group above!
+    </div>
+
+{% endif %}
+
+{% endblock %}
