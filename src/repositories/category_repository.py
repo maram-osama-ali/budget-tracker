@@ -34,13 +34,18 @@ class CategoryRepository:
         return False
 
     def add(self, user_id, name, color):
-        row = {
+        rows = self.files.read_all(FILE)
+        new_id = self.files.next_id(FILE, ID)
+        rows.append({
+            "category_id": new_id,
             "user_id": user_id,
             "name": name.strip(),
             "color": color,
-            "is_default": "0",
-        }
-        return self.files.insert(FILE, ID, row)
+            "is_default": False
+        })
+        self.files.write_all(FILE, rows)
+        return new_id
+
 
     def update(self, category_id, name, color):
         changes = {"name": name.strip(), "color": color}
