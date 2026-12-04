@@ -27,7 +27,10 @@ class IncomeRepository:
 
     def add(self, user_id, source, amount, income_date, note):
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        row = {
+        rows = self.files.read_all(FILE)
+        new_id = self.files.next_id(FILE, ID)
+        rows.append({
+            "income_id": new_id,
             "user_id": user_id,
             "source": source,
             "amount": f"{float(amount):.2f}",
@@ -35,8 +38,9 @@ class IncomeRepository:
             "note": note,
             "created_at": now,
             "updated_at": now,
-        }
-        return self.files.insert(FILE, ID, row)
+        })
+        self.files.write_all(FILE, rows)
+        return new_id
 
     def update(self, income_id, source, amount, income_date, note):
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
