@@ -1,0 +1,2 @@
+notification_id,user_id,type,message,ref_type,ref_id,is_read,created_at
+1,1,invitation,You have a new group invitation,group,1,false,2026-12-04 19:00:00

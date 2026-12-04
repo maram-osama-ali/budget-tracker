@@ -19,6 +19,7 @@ _REGISTRY = {
     "membership": ("repositories.membership_repository", "MembershipRepository"),
     "invitation": ("repositories.invitation_repository", "InvitationRepository"),
     "notification": ("repositories.notification_repository", "NotificationRepository"),
+    "notification_preference": ("repositories.notification_preference_repository","NotificationPreferenceRepository"),
     # Member 4
     "category": ("repositories.category_repository", "CategoryRepository"),
     "income": ("repositories.income_repository", "IncomeRepository"),
