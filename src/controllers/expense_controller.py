@@ -3,13 +3,206 @@
 PLACEHOLDER: replace the route below with your real pages.
 Keep the blueprint variable name `expense_bp`, because app.py imports it.
 """
-from flask import Blueprint, render_template
+
+from datetime import date, datetime
+from functools import wraps
+
+from flask import Blueprint, flash, redirect, render_template, request, url_for, session
+
+from repositories.repository_factory import RepositoryFactory
+from core.session_helper import current_user_id
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Please log in first.", "error")
+            return redirect(url_for("auth.login"))
+        return view(*args, **kwargs)
+    return wrapped_view
+
 
 expense_bp = Blueprint("expense", __name__, url_prefix="/expenses")
 
+DATE_FORMAT = "%Y-%m-%d"
 
+
+def _repo():
+    return RepositoryFactory.get_repository("expense")
+
+
+def _categories_for_dropdown():
+    cat_repo = RepositoryFactory.get_repository("category")
+    return cat_repo.get_for_user(current_user_id())
+
+
+def _validate(form):
+    errors = []
+    title = form.get("title", "").strip()
+    amount_raw = form.get("amount", "").strip()
+    expense_date = form.get("expense_date", "").strip()
+    category_id = form.get("category_id", "").strip()
+    payment_method = form.get("payment_method", "").strip()
+    note = form.get("note", "").strip()
+
+    if not title:
+        errors.append("Title is required.")
+
+    try:
+        amount = float(amount_raw)
+        if amount <= 0:
+            errors.append("Amount must be greater than zero.")
+    except ValueError:
+        errors.append("Amount must be a number.")
+
+    if not expense_date:
+        errors.append("Date is required.")
+    else:
+        try:
+            if datetime.strptime(expense_date, DATE_FORMAT).date() > date.today():
+                errors.append("Date cannot be in the future.")
+        except ValueError:
+            errors.append("Date format is invalid.")
+
+    if not category_id:
+        errors.append("Category is required.")
+
+    if not payment_method:
+        errors.append("Payment method is required.")
+
+    cleaned = {
+        "title": title,
+        "amount": amount_raw,
+        "expense_date": expense_date,
+        "category_id": category_id,
+        "payment_method": payment_method,
+        "note": note,
+    }
+    return errors, cleaned
+
+
+@expense_bp.route("/", endpoint="index")
 @expense_bp.route("/")
-def index():
+@login_required
+def list_expenses():
+    repo = _repo()
+    user_id = current_user_id()
+    expenses = repo.get_by_user(user_id)
+    recently_deleted = repo.get_recently_deleted(user_id)
+    total = sum(e.amount for e in expenses)
     return render_template(
-        "coming_soon.html", title="Expenses", owner="Member 2", frs="FR-04, FR-05, FR-06"
+        "expenses/list.html",
+        expenses=expenses,
+        recently_deleted=recently_deleted,
+        total=total,
     )
+
+
+@expense_bp.route("/add", methods=["GET", "POST"])
+@login_required
+def add_expense():
+    if request.method == "POST":
+        errors, cleaned = _validate(request.form)
+        if errors:
+            for e in errors:
+                flash(e, "error")
+            return render_template(
+                "expenses/form.html", expense=cleaned, mode="add",
+                categories=_categories_for_dropdown(),
+            )
+
+        _repo().add(
+            user_id=current_user_id(),
+            category_id=cleaned["category_id"],
+            title=cleaned["title"],
+            amount=cleaned["amount"],
+            expense_date=cleaned["expense_date"],
+            payment_method=cleaned["payment_method"],
+            note=cleaned["note"],
+        )
+        flash("Expense added.", "success")
+        return redirect(url_for("expense.list_expenses"))
+
+    return render_template(
+        "expenses/form.html", expense=None, mode="add",
+        categories=_categories_for_dropdown(),
+    )
+
+
+@expense_bp.route("/<int:expense_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_expense(expense_id):
+    repo = _repo()
+    expense = repo.get_by_id(expense_id)
+
+    if expense is None or expense.user_id != current_user_id():
+        flash("Expense not found.", "error")
+        return redirect(url_for("expense.list_expenses"))
+
+    if expense.is_from_shared_bill:
+        flash("This expense comes from a shared bill and can only be changed there.", "error")
+        return redirect(url_for("expense.list_expenses"))
+
+    if request.method == "POST":
+        errors, cleaned = _validate(request.form)
+        if errors:
+            for e in errors:
+                flash(e, "error")
+            return render_template(
+                "expenses/form.html", expense=cleaned, mode="edit",
+                expense_id=expense_id, categories=_categories_for_dropdown(),
+            )
+
+        repo.update(expense_id, cleaned)
+        flash("Expense updated.", "success")
+        return redirect(url_for("expense.list_expenses"))
+
+    form_values = {
+        "title": expense.title,
+        "amount": expense.amount,
+        "expense_date": expense.expense_date,
+        "category_id": expense.category_id,
+        "payment_method": expense.payment_method,
+        "note": expense.note,
+    }
+    return render_template(
+        "expenses/form.html", expense=form_values, mode="edit",
+        expense_id=expense_id, categories=_categories_for_dropdown(),
+    )
+
+
+@expense_bp.route("/<int:expense_id>/delete", methods=["POST"])
+@login_required
+def delete_expense(expense_id):
+    repo = _repo()
+    expense = repo.get_by_id(expense_id)
+
+    if expense is None or expense.user_id != current_user_id():
+        flash("Expense not found.", "error")
+        return redirect(url_for("expense.list_expenses"))
+
+    if expense.is_from_shared_bill:
+        flash("Expenses from a shared bill cannot be deleted directly.", "error")
+        return redirect(url_for("expense.list_expenses"))
+
+    repo.soft_delete(expense_id)
+    flash("Expense deleted. You can undo this for 10 seconds.", "success")
+    return redirect(url_for("expense.list_expenses"))
+
+
+@expense_bp.route("/<int:expense_id>/undo", methods=["POST"])
+@login_required
+def undo_delete(expense_id):
+    repo = _repo()
+    expense = repo.get_by_id(expense_id)
+
+    if expense is None or expense.user_id != current_user_id():
+        flash("Expense not found.", "error")
+    elif repo.can_undo(expense):
+        repo.undo_delete(expense_id)
+        flash("Expense restored.", "success")
+    else:
+        flash("The undo window has passed.", "error")
+
+    return redirect(url_for("expense.list_expenses"))
