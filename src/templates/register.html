@@ -15,26 +15,32 @@
                 <form method="POST" action="{{ url_for('auth.register') }}">
 
                     <div class="mb-3">
-                        <label class="form-label">Full Name</label>
-                        <input type="text" name="full_name"
+                        <label class="form-label" for="full_name">Full Name</label>
+                        <input type="text" id="full_name" name="full_name"
                                class="form-control" required>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email"
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" id="email" name="email"
                                class="form-control" required>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Password</label>
-                        <input type="password" name="password"
-                               class="form-control" required>
+                        <label class="form-label" for="password">Password</label>
+                        <div class="input-group">
+                            <input type="password" id="password" name="password"
+                                   class="form-control" minlength="8" required>
+                            <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password">Show</button>
+                        </div>
+                        <div class="form-text">
+                            At least 8 characters, including at least one letter and one number.
+                        </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Preferred Currency</label>
-                        <select name="currency" class="form-select" required>
+                        <label class="form-label" for="currency">Preferred Currency</label>
+                        <select id="currency" name="currency" class="form-select" required>
                             <option value="EGP">EGP</option>
                             <option value="USD">USD</option>
                             <option value="EUR">EUR</option>
@@ -58,4 +64,21 @@
     </div>
 </div>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll(".toggle-password").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const input = document.getElementById(button.dataset.target);
+            if (input.type === "password") {
+                input.type = "text";
+                button.textContent = "Hide";
+            } else {
+                input.type = "password";
+                button.textContent = "Show";
+            }
+        });
+    });
+</script>
 {% endblock %}
