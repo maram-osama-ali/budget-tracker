@@ -3,15 +3,30 @@
 {% block title %}Income{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">My income</h1>
-  <a class="btn btn-primary" href="{{ url_for('income.add') }}">Add income</a>
+<div class="bb-page-header">
+  <div>
+    <h1>Income</h1>
+    <p>Salary, allowance, freelance work and anything else you receive.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('income.add') }}">+ Add income</a>
 </div>
 
-<div class="card bb-card mb-3">
-  <div class="card-body">
-    <span class="text-muted">Total income</span>
-    <div class="h4 mb-0 amount">{{ "%.2f"|format(total) }}</div>
+<div class="row g-3 mb-3">
+  <div class="col-sm-6 col-lg-4">
+    <div class="card bb-card h-100">
+      <div class="card-body">
+        <div class="bb-stat-label">Total income</div>
+        <div class="bb-stat-value amount-positive">{{ "{:,.2f}".format(total) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-4">
+    <div class="card bb-card h-100">
+      <div class="card-body">
+        <div class="bb-stat-label">Records</div>
+        <div class="bb-stat-value">{{ incomes|length }}</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -31,10 +46,10 @@
       <tbody>
         {% for income in incomes %}
         <tr>
-          <td>{{ income.income_date }}</td>
-          <td><span class="badge text-bg-light">{{ income.source|capitalize }}</span></td>
+          <td class="text-nowrap">{{ income.income_date }}</td>
+          <td><span class="bb-pill bb-src-{{ income.source }}">{{ income.source|capitalize }}</span></td>
           <td>{{ income.note }}</td>
-          <td class="text-end amount">{{ "%.2f"|format(income.amount) }}</td>
+          <td class="text-end amount amount-positive">+{{ "{:,.2f}".format(income.amount) }}</td>
           <td class="text-end">
             <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('income.edit', income_id=income.income_id) }}">Edit</a>
             <form class="d-inline" method="post" action="{{ url_for('income.delete', income_id=income.income_id) }}" onsubmit="return confirm('Delete this income?');">
