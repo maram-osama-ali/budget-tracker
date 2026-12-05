@@ -3,7 +3,12 @@
 {% block title %}Search{% endblock %}
 
 {% block content %}
-<h1 class="h3 mb-3">Search transactions</h1>
+<div class="bb-page-header">
+  <div>
+    <h1>Search</h1>
+    <p>Find expenses and income by a word in the title or note.</p>
+  </div>
+</div>
 
 <form class="d-flex gap-2 mb-4" method="get" action="{{ url_for('search.index') }}">
   <input class="form-control" name="q" value="{{ keyword }}" placeholder="Search by title or note" autofocus>
@@ -38,7 +43,7 @@
             </td>
             <td>{{ result.title }}</td>
             <td>{{ result.note }}</td>
-            <td class="text-end amount">{{ result.amount }}</td>
+            <td class="text-end amount {{ 'amount-positive' if result.type == 'Income' else '' }}">{{ '+' if result.type == 'Income' else '−' }}{{ result.amount }}</td>
           </tr>
           {% endfor %}
         </tbody>

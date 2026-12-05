@@ -1,84 +1,72 @@
 {% extends "base.html" %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Create account{% endblock %}
 
-{% block content %}
+{% block body %}
+<div class="bb-auth">
+  {% include "_auth_side.html" %}
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
+  <main class="bb-auth-main">
+    <div class="bb-auth-card">
+      {% include "_flashes.html" %}
 
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
+      <h2>Create your account</h2>
+      <p class="bb-auth-sub">Start tracking in under a minute.</p>
 
-                <h2 class="text-center mb-4">Create Account</h2>
-
-                <form method="POST" action="{{ url_for('auth.register') }}">
-
-                    <div class="mb-3">
-                        <label class="form-label" for="full_name">Full Name</label>
-                        <input type="text" id="full_name" name="full_name"
-                               class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label" for="email">Email</label>
-                        <input type="email" id="email" name="email"
-                               class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label" for="password">Password</label>
-                        <div class="input-group">
-                            <input type="password" id="password" name="password"
-                                   class="form-control" minlength="8" required>
-                            <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password">Show</button>
-                        </div>
-                        <div class="form-text">
-                            At least 8 characters, including at least one letter and one number.
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label" for="currency">Preferred Currency</label>
-                        <select id="currency" name="currency" class="form-select" required>
-                            <option value="EGP">EGP</option>
-                            <option value="USD">USD</option>
-                            <option value="EUR">EUR</option>
-                        </select>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100">
-                        Register
-                    </button>
-
-                </form>
-
-                <p class="text-center mt-3 mb-0">
-                    Already have an account?
-                    <a href="{{ url_for('auth.login') }}">Login</a>
-                </p>
-
-            </div>
+      <form method="POST" action="{{ url_for('auth.register') }}">
+        <div class="mb-3">
+          <label class="form-label" for="full_name">Full name</label>
+          <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. Hager Mekky" required>
         </div>
 
-    </div>
-</div>
+        <div class="mb-3">
+          <label class="form-label" for="email">E-mail</label>
+          <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required>
+        </div>
 
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-group">
+            <input type="password" id="password" name="password" class="form-control" minlength="8" placeholder="Create a password" required>
+            <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password">Show</button>
+          </div>
+          <div class="form-text">At least 8 characters, including at least one letter and one number.</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="currency">Preferred currency</label>
+          <select id="currency" name="currency" class="form-select" required>
+            <option value="EGP">EGP – Egyptian Pound</option>
+            <option value="USD">USD – US Dollar</option>
+            <option value="EUR">EUR – Euro</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Create account</button>
+      </form>
+
+      <p class="bb-auth-foot">
+        Already have an account?
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+      </p>
+    </div>
+  </main>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    document.querySelectorAll(".toggle-password").forEach(function (button) {
-        button.addEventListener("click", function () {
-            const input = document.getElementById(button.dataset.target);
-            if (input.type === "password") {
-                input.type = "text";
-                button.textContent = "Hide";
-            } else {
-                input.type = "password";
-                button.textContent = "Show";
-            }
-        });
+  document.querySelectorAll(".toggle-password").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const input = document.getElementById(button.dataset.target);
+      if (input.type === "password") {
+        input.type = "text";
+        button.textContent = "Hide";
+      } else {
+        input.type = "password";
+        button.textContent = "Show";
+      }
     });
+  });
 </script>
 {% endblock %}

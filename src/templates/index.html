@@ -1,9 +1,56 @@
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
 {% block content %}
-  <div class="py-4">
-    <h1 class="h3">Welcome to BridgeBudget</h1>
-    <p class="text-muted">Track personal expenses and income, and share costs with groups.</p>
-    <a class="btn btn-primary" href="{{ url_for('expense.index') }}">Go to expenses</a>
+<div class="bb-page-header">
+  <div>
+    <h1>Welcome, {{ (session.get('full_name') or 'there').split()[0] }}</h1>
+    <p>Everything you need to track your money and share costs.</p>
   </div>
+  <a class="btn btn-primary" href="{{ url_for('expense.add_expense') }}">+ Add expense</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-sm-6 col-xl-4">
+    <a class="bb-tile" href="{{ url_for('expense.index') }}">
+      <span class="bb-tile-icon">E</span>
+      <h3>Expenses</h3>
+      <p>Record, edit and delete what you spend, with a 10-second undo.</p>
+    </a>
+  </div>
+  <div class="col-sm-6 col-xl-4">
+    <a class="bb-tile" href="{{ url_for('income.index') }}">
+      <span class="bb-tile-icon">I</span>
+      <h3>Income</h3>
+      <p>Keep track of salary, allowance, freelance work and more.</p>
+    </a>
+  </div>
+  <div class="col-sm-6 col-xl-4">
+    <a class="bb-tile" href="{{ url_for('category.index') }}">
+      <span class="bb-tile-icon">C</span>
+      <h3>Categories</h3>
+      <p>Use the default categories or create your own with a color.</p>
+    </a>
+  </div>
+  <div class="col-sm-6 col-xl-4">
+    <a class="bb-tile" href="{{ url_for('search.index') }}">
+      <span class="bb-tile-icon">S</span>
+      <h3>Search</h3>
+      <p>Find any expense or income by a word in its title or note.</p>
+    </a>
+  </div>
+  <div class="col-sm-6 col-xl-4">
+    <a class="bb-tile" href="{{ url_for('group.index') }}">
+      <span class="bb-tile-icon">G</span>
+      <h3>Groups</h3>
+      <p>Create a group, invite members with a code and manage roles.</p>
+    </a>
+  </div>
+  <div class="col-sm-6 col-xl-4">
+    <a class="bb-tile" href="{{ url_for('notification.index') }}">
+      <span class="bb-tile-icon">N</span>
+      <h3>Notifications</h3>
+      <p>See what happened in your groups and choose what you receive.</p>
+    </a>
+  </div>
+</div>
 {% endblock %}

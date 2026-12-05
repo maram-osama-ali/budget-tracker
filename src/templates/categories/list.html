@@ -3,9 +3,12 @@
 {% block title %}Categories{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Categories</h1>
-  <a class="btn btn-primary" href="{{ url_for('category.add') }}">Add category</a>
+<div class="bb-page-header">
+  <div>
+    <h1>Categories</h1>
+    <p>Group your expenses. The default categories are shared by everyone.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('category.add') }}">+ Add category</a>
 </div>
 
 <div class="card bb-card mb-4">
