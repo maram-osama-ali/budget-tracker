@@ -44,8 +44,19 @@ class FakeFileManager:
         return True
 
 
+
 @pytest.fixture
-def notification_repo():
+def notification_repo(monkeypatch):
+
+    class FakePreferenceRepository:
+        def is_enabled(self, user_id, notification_type):
+            return True
+
+    monkeypatch.setattr(
+        "repositories.notification_repository.NotificationPreferenceRepository",
+        FakePreferenceRepository
+    )
+
     repo = NotificationRepository()
     repo.file_manager = FakeFileManager()
     return repo

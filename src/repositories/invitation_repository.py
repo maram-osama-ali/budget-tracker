@@ -14,8 +14,6 @@ class InvitationRepository:
         self.file_name = "invitations"
 
     def generate_code(self):
-        """Generate a unique 8-character invitation code."""
-
         characters = string.ascii_uppercase + string.digits
 
         while True:
@@ -23,22 +21,17 @@ class InvitationRepository:
                 secrets.choice(characters) for _ in range(8)
             )
 
-            existing = self.get_by_code(code)
-
-            if existing is None:
+            if self.get_by_code(code) is None:
                 return code
 
     def create(self, group_id, invited_by, email=None):
-        """Create an invitation valid for 7 days."""
-
         now = datetime.now()
-        code = self.generate_code()
 
         invitation = {
             "group_id": group_id,
             "invited_by": invited_by,
             "email": email or "",
-            "code": code,
+            "code": self.generate_code(),
             "expires_at": (now + timedelta(days=7)).strftime(
                 "%Y-%m-%d %H:%M:%S"
             ),
@@ -47,27 +40,20 @@ class InvitationRepository:
         }
 
         invitation_id = self.file_manager.insert(
-            self.file_name,
-            "invitation_id",
-            invitation
+            self.file_name, "invitation_id", invitation
         )
 
         return self.get_by_id(invitation_id)
 
     def get_by_id(self, invitation_id):
         return self.file_manager.find_by_id(
-            self.file_name,
-            "invitation_id",
-            invitation_id
+            self.file_name, "invitation_id", invitation_id
         )
 
     def get_by_code(self, code):
-        invitations = self.file_manager.read_all(self.file_name)
-
-        for invitation in invitations:
+        for invitation in self.file_manager.read_all(self.file_name):
             if invitation["code"] == code:
                 return invitation
-
         return None
 
     def get_by_group(self, group_id):
@@ -78,19 +64,13 @@ class InvitationRepository:
         ]
 
     def is_valid(self, code):
-        """Check whether an invitation code is valid and not expired."""
-
         invitation = self.get_by_code(code)
 
-        if invitation is None:
-            return False
-
-        if invitation["status"] != "pending":
+        if invitation is None or invitation["status"] != "pending":
             return False
 
         expires_at = datetime.strptime(
-            invitation["expires_at"],
-            "%Y-%m-%d %H:%M:%S"
+            invitation["expires_at"], "%Y-%m-%d %H:%M:%S"
         )
 
         if datetime.now() > expires_at:
@@ -124,3 +104,19 @@ class InvitationRepository:
             invitation_id,
             {"status": "revoked"}
         )
+
+    def delete_by_group(self, group_id):
+        """Delete all invitations belonging to a group."""
+        rows = self.file_manager.read_all(self.file_name)
+
+        kept_rows = [
+            row for row in rows
+            if row["group_id"] != str(group_id)
+        ]
+
+        deleted_count = len(rows) - len(kept_rows)
+
+        if deleted_count:
+            self.file_manager.write_all(self.file_name, kept_rows)
+
+        return deleted_count
