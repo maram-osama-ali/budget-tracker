@@ -11,8 +11,6 @@ class MembershipRepository:
         self.file_name = "memberships"
 
     def create(self, user_id, group_id, role="member", joined_at=None):
-        """Add a user to a group and return the membership ID."""
-
         if self.is_member(user_id, group_id):
             raise ValueError("User is already a member of this group.")
 
@@ -27,16 +25,12 @@ class MembershipRepository:
         }
 
         return self.file_manager.insert(
-            self.file_name,
-            "membership_id",
-            membership
+            self.file_name, "membership_id", membership
         )
 
     def get_by_id(self, membership_id):
         return self.file_manager.find_by_id(
-            self.file_name,
-            "membership_id",
-            membership_id
+            self.file_name, "membership_id", membership_id
         )
 
     def get_by_group(self, group_id):
@@ -73,7 +67,21 @@ class MembershipRepository:
 
     def delete(self, membership_id):
         return self.file_manager.delete(
-            self.file_name,
-            "membership_id",
-            membership_id
+            self.file_name, "membership_id", membership_id
         )
+
+    def delete_by_group(self, group_id):
+        """Delete all memberships belonging to a group."""
+        rows = self.file_manager.read_all(self.file_name)
+
+        kept_rows = [
+            row for row in rows
+            if row["group_id"] != str(group_id)
+        ]
+
+        deleted_count = len(rows) - len(kept_rows)
+
+        if deleted_count:
+            self.file_manager.write_all(self.file_name, kept_rows)
+
+        return deleted_count

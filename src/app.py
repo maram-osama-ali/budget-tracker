@@ -1,11 +1,9 @@
-"""BridgeBudget entry point (MVC with Flask Blueprints, as in Lab 7).
 
-Every controller is already imported and registered here,
-so nobody needs to edit this file. Run with:  python app.py
-"""
+"""BridgeBudget entry point (MVC with Flask Blueprints)."""
+
 from datetime import timedelta
 
-from flask import Flask, render_template
+from flask import Flask, render_template, redirect, url_for, session, request
 
 import config
 from controllers.auth_controller import auth_bp
@@ -23,6 +21,7 @@ app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(
     minutes=config.SESSION_TIMEOUT_MINUTES
 )
 
+# Register all application blueprints.
 for blueprint in (
     auth_bp,
     profile_bp,
@@ -34,6 +33,26 @@ for blueprint in (
     search_bp,
 ):
     app.register_blueprint(blueprint)
+
+
+# Global authentication protection.
+@app.before_request
+def require_login():
+    endpoint = request.endpoint
+
+    # Allow Flask static files.
+    if endpoint == "static":
+        return None
+
+    # Allow login, registration and logout pages.
+    if endpoint and endpoint.startswith("auth."):
+        return None
+
+    # All other pages require an authenticated session.
+    if not session.get("user_id"):
+        return redirect(url_for("auth.login"))
+
+    return None
 
 
 @app.route("/")

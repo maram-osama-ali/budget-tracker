@@ -13,6 +13,7 @@ from flask import (
 )
 
 from core.session_helper import current_user_id
+from repositories.user_repository import UserRepository
 from repositories.group_repository import GroupRepository
 from repositories.membership_repository import MembershipRepository
 from repositories.invitation_repository import InvitationRepository
@@ -21,18 +22,31 @@ from repositories.notification_repository import NotificationRepository
 group_bp = Blueprint("group", __name__, url_prefix="/groups")
 
 
+def _is_group_admin(membership_repo, group_id, user_id):
+    """Check whether a user is an admin of a group."""
+    return any(
+        row["user_id"] == str(user_id) and row["role"] == "admin"
+        for row in membership_repo.get_by_group(group_id)
+    )
+
+
+def _count_group_admins(membership_repo, group_id):
+    return sum(
+        1 for row in membership_repo.get_by_group(group_id)
+        if row["role"] == "admin"
+    )
+
+
 @group_bp.route("/")
 def index():
-    """Display all groups belonging to the current user."""
-
     user_id = current_user_id()
 
     group_repo = GroupRepository()
     membership_repo = MembershipRepository()
     invitation_repo = InvitationRepository()
+    user_repo = UserRepository()
 
     memberships = membership_repo.get_by_user(user_id)
-
     groups = []
 
     for membership in memberships:
@@ -43,6 +57,28 @@ def index():
             group["invitations"] = invitation_repo.get_by_group(
                 group["group_id"]
             )
+
+            group_members = membership_repo.get_by_group(
+                group["group_id"]
+            )
+
+            members = []
+
+            for member in group_members:
+                user = user_repo.get_by_id(member["user_id"])
+
+                if user:
+                    members.append({
+                        "membership_id": member["membership_id"],
+                        "user_id": member["user_id"],
+                        "full_name": user.get("full_name", "Unknown"),
+                        "email": user.get("email", ""),
+                        "role": member["role"],
+                        "joined_at": member["joined_at"]
+                    })
+
+            group["members"] = members
+            group["member_count"] = len(members)
             groups.append(group)
 
     return render_template("groups.html", groups=groups)
@@ -50,8 +86,6 @@ def index():
 
 @group_bp.route("/create", methods=["POST"])
 def create():
-    """Create a group and make its creator an admin."""
-
     name = request.form.get("name", "").strip()
     description = request.form.get("description", "").strip()
     currency = request.form.get("currency", "").strip().upper()
@@ -61,7 +95,6 @@ def create():
         return redirect(url_for("group.index"))
 
     user_id = current_user_id()
-
     group_repo = GroupRepository()
     membership_repo = MembershipRepository()
 
@@ -69,18 +102,11 @@ def create():
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         group_id = group_repo.create(
-            name,
-            description,
-            currency,
-            user_id,
-            now
+            name, description, currency, user_id, now
         )
 
         membership_repo.create(
-            user_id,
-            group_id,
-            role="admin",
-            joined_at=now
+            user_id, group_id, role="admin", joined_at=now
         )
 
         flash("Group created successfully!", "success")
@@ -93,8 +119,6 @@ def create():
 
 @group_bp.route("/<int:group_id>/invite", methods=["POST"])
 def invite(group_id):
-    """Create an invitation for a group. Only admins can invite."""
-
     user_id = current_user_id()
 
     group_repo = GroupRepository()
@@ -107,15 +131,7 @@ def invite(group_id):
         flash("Group not found.", "error")
         return redirect(url_for("group.index"))
 
-    memberships = membership_repo.get_by_group(group_id)
-
-    is_admin = any(
-        membership["user_id"] == str(user_id)
-        and membership["role"] == "admin"
-        for membership in memberships
-    )
-
-    if not is_admin:
+    if not _is_group_admin(membership_repo, group_id, user_id):
         flash("Only group admins can invite members.", "error")
         return redirect(url_for("group.index"))
 
@@ -144,8 +160,6 @@ def invite(group_id):
     methods=["POST"]
 )
 def revoke_invitation(invitation_id):
-    """Revoke a pending invitation. Only group admins can do this."""
-
     user_id = current_user_id()
 
     invitation_repo = InvitationRepository()
@@ -157,17 +171,9 @@ def revoke_invitation(invitation_id):
         flash("Invitation not found.", "error")
         return redirect(url_for("group.index"))
 
-    memberships = membership_repo.get_by_group(
-        invitation["group_id"]
-    )
+    group_id = invitation["group_id"]
 
-    is_admin = any(
-        membership["user_id"] == str(user_id)
-        and membership["role"] == "admin"
-        for membership in memberships
-    )
-
-    if not is_admin:
+    if not _is_group_admin(membership_repo, group_id, user_id):
         flash("Only group admins can revoke invitations.", "error")
         return redirect(url_for("group.index"))
 
@@ -181,8 +187,6 @@ def revoke_invitation(invitation_id):
 
 @group_bp.route("/<int:group_id>/rename", methods=["POST"])
 def rename(group_id):
-    """Rename a group. Only admins can do this."""
-
     user_id = current_user_id()
 
     group_repo = GroupRepository()
@@ -194,14 +198,7 @@ def rename(group_id):
         flash("Active group not found.", "error")
         return redirect(url_for("group.index"))
 
-    memberships = membership_repo.get_by_group(group_id)
-
-    is_admin = any(
-        m["user_id"] == str(user_id) and m["role"] == "admin"
-        for m in memberships
-    )
-
-    if not is_admin:
+    if not _is_group_admin(membership_repo, group_id, user_id):
         flash("Only group admins can rename the group.", "error")
         return redirect(url_for("group.index"))
 
@@ -212,18 +209,15 @@ def rename(group_id):
         return redirect(url_for("group.index"))
 
     group_repo.update(group_id, {"name": new_name})
-
     flash("Group renamed successfully!", "success")
 
     return redirect(url_for("group.index"))
 
 
-
 @group_bp.route("/<int:group_id>/archive", methods=["POST"])
 def archive(group_id):
-    """Archive a group. Only admins can do this."""
-
     user_id = current_user_id()
+
     group_repo = GroupRepository()
     membership_repo = MembershipRepository()
 
@@ -233,14 +227,7 @@ def archive(group_id):
         flash("Active group not found.", "error")
         return redirect(url_for("group.index"))
 
-    memberships = membership_repo.get_by_group(group_id)
-
-    is_admin = any(
-        m["user_id"] == str(user_id) and m["role"] == "admin"
-        for m in memberships
-    )
-
-    if not is_admin:
+    if not _is_group_admin(membership_repo, group_id, user_id):
         flash("Only group admins can archive the group.", "error")
         return redirect(url_for("group.index"))
 
@@ -250,10 +237,113 @@ def archive(group_id):
     return redirect(url_for("group.index"))
 
 
+@group_bp.route(
+    "/<int:group_id>/members/<int:membership_id>/role",
+    methods=["POST"]
+)
+def update_member_role(group_id, membership_id):
+    user_id = current_user_id()
+
+    membership_repo = MembershipRepository()
+    group_repo = GroupRepository()
+
+    group = group_repo.get_by_id(group_id)
+    membership = membership_repo.get_by_id(membership_id)
+
+    if group is None or group["status"] != "active":
+        flash("Active group not found.", "error")
+        return redirect(url_for("group.index"))
+
+    if not _is_group_admin(membership_repo, group_id, user_id):
+        flash("Only group admins can change member roles.", "error")
+        return redirect(url_for("group.index"))
+
+    if membership is None or membership["group_id"] != str(group_id):
+        flash("Group member not found.", "error")
+        return redirect(url_for("group.index"))
+
+    new_role = request.form.get("role", "").strip()
+
+    if new_role not in ("admin", "member"):
+        flash("Invalid role selected.", "error")
+        return redirect(url_for("group.index"))
+
+    if membership["role"] == "admin" and new_role == "member":
+        if _count_group_admins(membership_repo, group_id) <= 1:
+            flash("A group must have at least one admin.", "error")
+            return redirect(url_for("group.index"))
+
+    membership_repo.update_role(membership_id, new_role)
+    flash("Member role updated successfully.", "success")
+
+    return redirect(url_for("group.index"))
+
+
+@group_bp.route(
+    "/<int:group_id>/members/<int:membership_id>/remove",
+    methods=["POST"]
+)
+def remove_member(group_id, membership_id):
+    user_id = current_user_id()
+
+    membership_repo = MembershipRepository()
+    group_repo = GroupRepository()
+
+    group = group_repo.get_by_id(group_id)
+    membership = membership_repo.get_by_id(membership_id)
+
+    if group is None or group["status"] != "active":
+        flash("Active group not found.", "error")
+        return redirect(url_for("group.index"))
+
+    if not _is_group_admin(membership_repo, group_id, user_id):
+        flash("Only group admins can remove members.", "error")
+        return redirect(url_for("group.index"))
+
+    if membership is None or membership["group_id"] != str(group_id):
+        flash("Group member not found.", "error")
+        return redirect(url_for("group.index"))
+
+    if membership["role"] == "admin":
+        if _count_group_admins(membership_repo, group_id) <= 1:
+            flash("You cannot remove the last admin.", "error")
+            return redirect(url_for("group.index"))
+
+    membership_repo.delete(membership_id)
+    flash("Member removed from the group successfully.", "success")
+
+    return redirect(url_for("group.index"))
+
+
+@group_bp.route("/<int:group_id>/delete", methods=["POST"])
+def delete_group(group_id):
+    user_id = current_user_id()
+
+    group_repo = GroupRepository()
+    membership_repo = MembershipRepository()
+    invitation_repo = InvitationRepository()
+
+    group = group_repo.get_by_id(group_id)
+
+    if group is None:
+        flash("Group not found.", "error")
+        return redirect(url_for("group.index"))
+
+    if not _is_group_admin(membership_repo, group_id, user_id):
+        flash("Only group admins can delete the group.", "error")
+        return redirect(url_for("group.index"))
+
+    # Remove related records before deleting the group itself.
+    membership_repo.delete_by_group(group_id)
+    invitation_repo.delete_by_group(group_id)
+    group_repo.delete(group_id)
+
+    flash("Group permanently deleted.", "success")
+    return redirect(url_for("group.index"))
+
+
 @group_bp.route("/join", methods=["POST"])
 def join():
-    """Join a group using a valid invitation code."""
-
     user_id = current_user_id()
     code = request.form.get("code", "").strip().upper()
 
@@ -272,7 +362,6 @@ def join():
 
     invitation = invitation_repo.get_by_code(code)
     group_id = invitation["group_id"]
-
     group = group_repo.get_by_id(group_id)
 
     if group is None or group["status"] != "active":
@@ -287,17 +376,11 @@ def join():
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         membership_repo.create(
-            user_id,
-            group_id,
-            role="member",
-            joined_at=now
+            user_id, group_id, role="member", joined_at=now
         )
 
-        invitation_repo.mark_accepted(
-            invitation["invitation_id"]
-        )
+        invitation_repo.mark_accepted(invitation["invitation_id"])
 
-        # Notify the group creator (admin).
         admin_id = group["created_by"]
 
         notification_repo.create(
