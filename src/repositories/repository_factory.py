@@ -12,19 +12,25 @@ import importlib
 _REGISTRY = {
     # Member 1
     "user": ("repositories.user_repository", "UserRepository"),
+    "settlement": ("repositories.settlement_repository", "SettlementRepository"),
     # Member 2
     "expense": ("repositories.expense_repository", "ExpenseRepository"),
+    "recurring_rule": ("repositories.recurring_rule_repository", "RecurringRuleRepository"),
+    "dashboard": ("repositories.dashboard_repository", "DashboardRepository"),
     # Member 3
     "group": ("repositories.group_repository", "GroupRepository"),
     "membership": ("repositories.membership_repository", "MembershipRepository"),
     "invitation": ("repositories.invitation_repository", "InvitationRepository"),
     "notification": ("repositories.notification_repository", "NotificationRepository"),
     "notification_preference": ("repositories.notification_preference_repository","NotificationPreferenceRepository"),
+    "shared_bill": ("repositories.shared_bill_repository", "SharedBillRepository"),
+    "bill_share": ("repositories.bill_share_repository", "BillShareRepository"),
     # Member 4
     "category": ("repositories.category_repository", "CategoryRepository"),
     "income": ("repositories.income_repository", "IncomeRepository"),
     "search": ("repositories.search_repository", "SearchRepository"),
     "budget_limit": ("repositories.budget_limit_repository", "BudgetLimitRepository"),
+    "report": ("repositories.report_repository", "ReportRepository"),
 }
 
 
