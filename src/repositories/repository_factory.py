@@ -24,6 +24,7 @@ _REGISTRY = {
     "category": ("repositories.category_repository", "CategoryRepository"),
     "income": ("repositories.income_repository", "IncomeRepository"),
     "search": ("repositories.search_repository", "SearchRepository"),
+    "budget_limit": ("repositories.budget_limit_repository", "BudgetLimitRepository"),
 }
 
 
