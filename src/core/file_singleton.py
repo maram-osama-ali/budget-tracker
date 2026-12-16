@@ -71,7 +71,12 @@ class FileManager:
             new_id = self.next_id(name, id_field)
             row = dict(row)
             row[id_field] = new_id
-            with open(self._path(name), "a", newline="", encoding="utf-8") as f:
+            path = self._path(name)
+            with open(path, "rb") as f:
+                content = f.read()
+            with open(path, "a", newline="", encoding="utf-8") as f:
+                if content and not content.endswith(b"\n"):
+                    f.write("\r\n")
                 writer = csv.DictWriter(f, fieldnames=fieldnames)
                 writer.writerow({k: row.get(k, "") for k in fieldnames})
         return new_id
