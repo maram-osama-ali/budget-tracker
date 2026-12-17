@@ -1,9 +1,4 @@
-"""Repository Pattern: all expenses.csv access goes through here.
-
-Controllers must never touch FileManager or the CSV directly — same rule
-as Lab 8. FR-06 asks for a 10-second undo window, so delete is a soft
-delete (is_deleted flag) instead of removing the row.
-"""
+"""Repository for expense mangment."""
 from datetime import datetime
 
 from core.file_singleton import FileManager

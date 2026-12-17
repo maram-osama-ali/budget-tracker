@@ -1,11 +1,3 @@
-"""Expense model — Member 2 (FR-04 Add, FR-05 Edit, FR-06 Delete).
-
-One Expense = one row of data/expenses.csv. Field names below match the
-CSV header exactly, so ExpenseRepository can build an Expense with
-Expense(**row) straight from csv.DictReader, same as Lab 8's User model.
-"""
-
-
 class Expense:
     def __init__(
         self,
@@ -29,13 +21,13 @@ class Expense:
         self.category_id = int(category_id) if category_id not in (None, "") else None
         self.title = title
         self.amount = float(amount)
-        self.expense_date = expense_date          # "YYYY-MM-DD"
+        self.expense_date = expense_date   
         self.payment_method = payment_method
         self.note = note or ""
-        self.rule_id = rule_id or None             # set -> created by a recurring rule
-        self.share_id = share_id or None           # set -> created by a shared bill
+        self.rule_id = rule_id or None  
+        self.share_id = share_id or None          
         self.is_deleted = str(is_deleted) in ("1", "True", "true")
-        self.deleted_at = deleted_at or None        # "YYYY-MM-DD HH:MM:SS"
+        self.deleted_at = deleted_at or None       
         self.created_at = created_at
         self.updated_at = updated_at
 
