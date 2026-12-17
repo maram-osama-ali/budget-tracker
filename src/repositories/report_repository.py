@@ -10,21 +10,16 @@ FILE = "reports"
 ID = "report_id"
 
 
-def in_period(value, start, end):
-    return start <= value[:10] <= end
+def get_amount(item):
+    return item["amount"]
 
 
-def months_between(start, end):
-    months = []
-    year = int(start[:4])
-    month = int(start[5:7])
-    while f"{year}-{month:02d}" <= end[:7]:
-        months.append(f"{year}-{month:02d}-01")
-        month += 1
-        if month == 13:
-            month = 1
-            year += 1
-    return months
+def next_month(month):
+    year = int(month[:4])
+    number = int(month[5:7])
+    if number == 12:
+        return f"{year + 1}-01"
+    return f"{year}-{number + 1:02d}"
 
 
 class ReportRepository:
@@ -37,7 +32,7 @@ class ReportRepository:
             report = Report(**row)
             if report.user_id == user_id:
                 reports.append(report)
-        reports.sort(key=lambda report: report.generated_at, reverse=True)
+        reports.reverse()
         return reports
 
     def get_by_id(self, report_id, user_id):
@@ -62,86 +57,109 @@ class ReportRepository:
     def mark_exported(self, report_id, file_format):
         return self.files.update(FILE, ID, report_id, {"format": file_format.upper()})
 
-    def expenses(self, user_id, start, end):
-        rows = []
+    def get_expenses(self, user_id, start, end):
+        expenses = []
         for row in self.files.read_all("expenses"):
-            if row.get("user_id") != str(user_id):
+            if row["user_id"] != str(user_id):
                 continue
-            if row.get("is_deleted") == "1":
+            if row["is_deleted"] == "1":
                 continue
-            if in_period(row.get("expense_date", ""), start, end):
-                rows.append(row)
-        return rows
+            if start <= row["expense_date"] <= end:
+                expenses.append(row)
+        return expenses
 
-    def total_income(self, user_id, start, end):
+    def get_total(self, expenses):
         total = 0
-        for row in self.files.read_all("incomes"):
-            if row.get("user_id") == str(user_id) and in_period(row.get("income_date", ""), start, end):
-                total += float(row.get("amount") or 0)
+        for row in expenses:
+            total += float(row["amount"])
         return round(total, 2)
 
-    def build_summary(self, user_id, start, end):
+    def get_total_income(self, user_id, start, end):
+        total = 0
+        for row in self.files.read_all("incomes"):
+            if row["user_id"] == str(user_id) and start <= row["income_date"] <= end:
+                total += float(row["amount"])
+        return round(total, 2)
+
+    def get_category_names(self, user_id):
         names = {}
         for category in CategoryRepository().get_for_user(user_id):
-            names[category.category_id] = category.name
+            names[str(category.category_id)] = category.name
+        return names
 
-        expenses = self.expenses(user_id, start, end)
-        total_expenses = round(sum(float(row.get("amount") or 0) for row in expenses), 2)
-        total_income = self.total_income(user_id, start, end)
-
-        by_category = {}
+    def get_categories(self, expenses, names, total):
+        amounts = {}
         for row in expenses:
-            name = names.get(int(row["category_id"]), "Other") if row.get("category_id") else "Other"
-            by_category[name] = by_category.get(name, 0) + float(row.get("amount") or 0)
+            name = names.get(row["category_id"], "Other")
+            if name not in amounts:
+                amounts[name] = 0
+            amounts[name] += float(row["amount"])
 
         categories = []
-        for name, amount in sorted(by_category.items(), key=lambda item: item[1], reverse=True):
-            percent = round(amount / total_expenses * 100) if total_expenses else 0
-            categories.append({"name": name, "amount": round(amount, 2), "percent": percent})
+        for name in amounts:
+            percent = 0
+            if total > 0:
+                percent = round(amounts[name] / total * 100)
+            categories.append({"name": name, "amount": round(amounts[name], 2), "percent": percent})
+        categories.sort(key=get_amount, reverse=True)
+        return categories
 
-        top = sorted(expenses, key=lambda row: float(row.get("amount") or 0), reverse=True)[:5]
-        top_expenses = []
-        for row in top:
-            top_expenses.append({
-                "title": row.get("title", ""),
-                "date": row.get("expense_date", ""),
-                "category": names.get(int(row["category_id"]), "Other") if row.get("category_id") else "Other",
-                "amount": round(float(row.get("amount") or 0), 2),
+    def get_top_expenses(self, expenses, names):
+        items = []
+        for row in expenses:
+            items.append({
+                "title": row["title"],
+                "date": row["expense_date"],
+                "category": names.get(row["category_id"], "Other"),
+                "amount": round(float(row["amount"]), 2),
             })
+        items.sort(key=get_amount, reverse=True)
+        return items[:5]
 
+    def get_budgets(self, user_id, start, end):
         budgets = []
         budget_repo = BudgetLimitRepository()
-        for month in months_between(start, end):
-            for item in budget_repo.progress(user_id, month):
+        month = start[:7]
+        while month <= end[:7]:
+            for item in budget_repo.progress(user_id, month + "-01"):
                 budgets.append({
-                    "month": month[:7],
+                    "month": month,
                     "name": item["name"],
                     "limit": item["limit"].limit_amount,
                     "spent": item["spent"],
                     "percent": item["percent"],
                 })
+            month = next_month(month)
+        return budgets
 
+    def get_previous(self, user_id, start, end, total_expenses):
         start_date = date.fromisoformat(start)
         end_date = date.fromisoformat(end)
         days = (end_date - start_date).days + 1
-        previous_end = start_date - timedelta(days=1)
-        previous_start = previous_end - timedelta(days=days - 1)
-        previous_income = self.total_income(user_id, previous_start.isoformat(), previous_end.isoformat())
-        previous_rows = self.expenses(user_id, previous_start.isoformat(), previous_end.isoformat())
-        previous_expenses = round(sum(float(row.get("amount") or 0) for row in previous_rows), 2)
+        previous_start = (start_date - timedelta(days=days)).isoformat()
+        previous_end = (start_date - timedelta(days=1)).isoformat()
+
+        previous_expenses = self.get_total(self.get_expenses(user_id, previous_start, previous_end))
+        return {
+            "start": previous_start,
+            "end": previous_end,
+            "total_income": self.get_total_income(user_id, previous_start, previous_end),
+            "total_expenses": previous_expenses,
+            "expense_change": round(total_expenses - previous_expenses, 2),
+        }
+
+    def build_summary(self, user_id, start, end):
+        names = self.get_category_names(user_id)
+        expenses = self.get_expenses(user_id, start, end)
+        total_income = self.get_total_income(user_id, start, end)
+        total_expenses = self.get_total(expenses)
 
         return {
             "total_income": total_income,
             "total_expenses": total_expenses,
             "net_savings": round(total_income - total_expenses, 2),
-            "categories": categories,
-            "top_expenses": top_expenses,
-            "budgets": budgets,
-            "previous": {
-                "start": previous_start.isoformat(),
-                "end": previous_end.isoformat(),
-                "total_income": previous_income,
-                "total_expenses": previous_expenses,
-                "expense_change": round(total_expenses - previous_expenses, 2),
-            },
+            "categories": self.get_categories(expenses, names, total_expenses),
+            "top_expenses": self.get_top_expenses(expenses, names),
+            "budgets": self.get_budgets(user_id, start, end),
+            "previous": self.get_previous(user_id, start, end, total_expenses),
         }
