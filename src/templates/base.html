@@ -30,6 +30,7 @@
           <a class="bb-nav-link {% if request.blueprint == 'income' %}active{% endif %}" href="{{ url_for('income.index') }}"><span class="bb-nav-box"></span>Income</a>
           <a class="bb-nav-link {% if request.blueprint == 'category' %}active{% endif %}" href="{{ url_for('category.index') }}"><span class="bb-nav-box"></span>Categories</a>
           <a class="bb-nav-link {% if request.blueprint == 'budget' %}active{% endif %}" href="{{ url_for('budget.index') }}"><span class="bb-nav-box"></span>Budgets</a>
+          <a class="bb-nav-link {% if request.blueprint == 'report' %}active{% endif %}" href="{{ url_for('report.index') }}"><span class="bb-nav-box"></span>Reports</a>
           <a class="bb-nav-link {% if request.blueprint == 'search' %}active{% endif %}" href="{{ url_for('search.index') }}"><span class="bb-nav-box"></span>Search</a>
           <a class="bb-nav-link {% if request.blueprint == 'group' %}active{% endif %}" href="{{ url_for('group.index') }}"><span class="bb-nav-box"></span>Groups</a>
           <a class="bb-nav-link {% if request.blueprint == 'notification' %}active{% endif %}" href="{{ url_for('notification.index') }}"><span class="bb-nav-box"></span>Notifications</a>
