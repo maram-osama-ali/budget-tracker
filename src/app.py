@@ -27,6 +27,7 @@ from controllers.budget_controller import budget_bp
 from controllers.report_controller import report_bp
 from controllers.goal_controller import goal_bp
 from controllers.shared_bill_controller import bill_bp
+from controllers.recurring_controller import recurring_bp
 
 
 def create_app(config_class=None, test_config=None):
@@ -62,6 +63,7 @@ def create_app(config_class=None, test_config=None):
         report_bp,
         goal_bp,
         bill_bp,
+        recurring_bp,
     )
 
     for blueprint in blueprints:
