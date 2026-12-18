@@ -18,7 +18,6 @@ from repositories.group_repository import GroupRepository
 from repositories.membership_repository import MembershipRepository
 from repositories.invitation_repository import InvitationRepository
 from repositories.notification_repository import NotificationRepository
-from models.bill_service import BillService
 
 group_bp = Blueprint("group", __name__, url_prefix="/groups")
 
@@ -332,15 +331,6 @@ def delete_group(group_id):
 
     if not _is_group_admin(membership_repo, group_id, user_id):
         flash("Only group admins can delete the group.", "error")
-        return redirect(url_for("group.index"))
-
-    # FR-07: never lose a debt silently.
-    if BillService().has_unsettled_balances(group_id):
-        flash(
-            "This group still has unsettled balances. "
-            "Settle them first, or archive the group instead.",
-            "error"
-        )
         return redirect(url_for("group.index"))
 
     # Remove related records before deleting the group itself.
