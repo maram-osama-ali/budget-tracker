@@ -24,22 +24,22 @@
     <div class="row g-3">
 
       <div class="col-md-2">
-        <label class="form-label">Start Date</label>
+        <label class="form-label" for="start_date">Start Date</label>
         <input type="date" class="form-control"
-               name="start_date"
+               id="start_date" name="start_date"
                value="{{ filters.get('start_date','') }}">
       </div>
 
       <div class="col-md-2">
-        <label class="form-label">End Date</label>
+        <label class="form-label" for="end_date">End Date</label>
         <input type="date" class="form-control"
-               name="end_date"
+               id="end_date" name="end_date"
                value="{{ filters.get('end_date','') }}">
       </div>
 
       <div class="col-md-2">
-        <label class="form-label">Category</label>
-        <select class="form-select" name="category_id">
+        <label class="form-label" for="category_id">Category</label>
+        <select class="form-select" id="category_id" name="category_id">
           <option value="">All categories</option>
           {% for c in categories %}
             <option value="{{ c.category_id }}" {% if filters.get('category_id') == c.category_id|string %}selected{% endif %}>{{ c.name }}</option>
@@ -48,24 +48,24 @@
       </div>
 
       <div class="col-md-2">
-        <label class="form-label">Min Amount</label>
+        <label class="form-label" for="min_amount">Min Amount</label>
         <input type="number" step="0.01" class="form-control"
-               name="min_amount"
+               id="min_amount" name="min_amount"
                placeholder="Minimum"
                value="{{ filters.get('min_amount','') }}">
       </div>
 
       <div class="col-md-2">
-        <label class="form-label">Max Amount</label>
+        <label class="form-label" for="max_amount">Max Amount</label>
         <input type="number" step="0.01" class="form-control"
-               name="max_amount"
+               id="max_amount" name="max_amount"
                placeholder="Maximum"
                value="{{ filters.get('max_amount','') }}">
       </div>
 
       <div class="col-md-2">
-        <label class="form-label">Sort By</label>
-        <select class="form-select" name="sort">
+        <label class="form-label" for="sort">Sort By</label>
+        <select class="form-select" id="sort" name="sort">
           {% for value, label in [("date_desc","Newest"),("date_asc","Oldest"),("amount_desc","Amount high-low"),("amount_asc","Amount low-high"),("title_asc","Title A-Z")] %}
             <option value="{{ value }}" {% if filters.get('sort', 'date_desc') == value %}selected{% endif %}>{{ label }}</option>
           {% endfor %}
@@ -90,7 +90,7 @@
             <th class="text-end">Amount</th>
             <th>Payment</th>
             <th>Note</th>
-            <th></th>
+            <th><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
         <tbody>
