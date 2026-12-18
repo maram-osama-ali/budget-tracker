@@ -52,9 +52,10 @@ class BalanceService:
             group_id
         )
 
-        settlements = self.settlement_repository.get_by_group(
-            group_id
-        )
+        settlements = []
+
+        for settlement in self.settlement_repository.get_by_group(group_id):
+            settlements.append(self._to_dict(settlement))
 
         return self.calculator.net_balances(
             group_id,
@@ -69,4 +70,4 @@ class BalanceService:
 
         balances = self.calculate_group_balances(group_id)
 
-        return self.calculator.who_owes_whom(balances)
+        return self.calculator.simplify_debts(balances)

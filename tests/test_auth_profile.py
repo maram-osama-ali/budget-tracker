@@ -83,7 +83,7 @@ def test_registration_rejects_duplicate_email(client):
 
 
 def test_login_with_correct_password(client):
-    create_user()
+    user_id = create_user()
 
     response = client.post("/auth/login", data={
         "email": "test@example.com",
@@ -93,7 +93,7 @@ def test_login_with_correct_password(client):
     assert response.status_code == 302
 
     with client.session_transaction() as session:
-        assert session["user_id"] == "1"
+        assert session["user_id"] == str(user_id)
         assert session.permanent is True
 
 

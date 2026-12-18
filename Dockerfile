@@ -12,4 +12,4 @@ ENV PYTHONPATH=/app/src
 
 EXPOSE 5000
 
-CMD ["python", "src/app.py"]
+CMD ["sh", "-c", "python src/init_data.py && python src/app.py"]

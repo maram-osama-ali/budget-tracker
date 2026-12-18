@@ -28,6 +28,7 @@
         <nav class="bb-nav">
           <a class="bb-nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}"><span class="bb-nav-box"></span>Home</a>
           <a class="bb-nav-link {% if request.blueprint == 'expense' %}active{% endif %}" href="{{ url_for('expense.index') }}"><span class="bb-nav-box"></span>Expenses</a>
+          <a class="bb-nav-link {% if request.blueprint == 'recurring' %}active{% endif %}" href="{{ url_for('recurring.index') }}"><span class="bb-nav-box"></span>Recurring</a>
           <a class="bb-nav-link {% if request.blueprint == 'income' %}active{% endif %}" href="{{ url_for('income.index') }}"><span class="bb-nav-box"></span>Income</a>
           <a class="bb-nav-link {% if request.blueprint == 'category' %}active{% endif %}" href="{{ url_for('category.index') }}"><span class="bb-nav-box"></span>Categories</a>
           <a class="bb-nav-link {% if request.blueprint == 'budget' %}active{% endif %}" href="{{ url_for('budget.index') }}"><span class="bb-nav-box"></span>Budgets</a>

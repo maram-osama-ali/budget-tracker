@@ -1,1 +1,3 @@
 user_id,full_name,email,password_hash,currency,avatar_path,budget_month_start,notification_prefs,failed_login_count,locked_until,created_at
+1,Demo User,demo@bridgebudget.com,$2b$12$IyB0B7KBF8bdURBHtL3hVuFfjcCs0DhaMVqG7bCS6ZfKL24JXrq5e,EGP,,1,{},0,,2026-11-01 09:00:00
+2,Second User,second@bridgebudget.com,$2b$12$UPBFe6jX8iMCkPtb8.HI6eFhG5U8YrVQf29XoWiBLUUHGdIZtxds.,EGP,,1,{},0,,2026-11-01 09:00:00

@@ -17,6 +17,7 @@ _REGISTRY = {
     # Member 2
     "expense": ("repositories.expense_repository", "ExpenseRepository"),
     "dashboard": ("repositories.dashboard_repository", "DashboardRepository"),
+    "recurring_rule": ("repositories.recurring_rule_repository", "RecurringRuleRepository"),
     # Member 3
     "group": ("repositories.group_repository", "GroupRepository"),
     "membership": ("repositories.membership_repository", "MembershipRepository"),
