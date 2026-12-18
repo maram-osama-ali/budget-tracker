@@ -1,0 +1,1 @@
+settlement_id,group_id,payer_id,payee_id,amount,settlement_date,status,note,reject_reason,created_at,resolved_at,reminder_sent_at
