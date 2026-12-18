@@ -1,5 +1,10 @@
+import os
+import uuid
 from datetime import date, datetime
 from flask import Blueprint, flash, redirect, render_template, request, url_for
+from werkzeug.utils import secure_filename
+
+import config
 from repositories.repository_factory import RepositoryFactory
 from core.session_helper import current_user_id
 
@@ -22,6 +27,18 @@ def _refresh_alerts(user_id):
         RepositoryFactory.get_repository("dashboard").refresh_alerts(user_id)
     except Exception:
         pass
+
+
+def _save_receipt(file_storage):
+    if not file_storage or file_storage.filename == "":
+        return None
+    ext = file_storage.filename.rsplit(".", 1)[-1].lower()
+    if ext not in config.ALLOWED_RECEIPT_EXTENSIONS:
+        return None
+    os.makedirs(config.RECEIPTS_FOLDER, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}_{secure_filename(file_storage.filename)}"
+    file_storage.save(os.path.join(config.RECEIPTS_FOLDER, filename))
+    return f"uploads/receipts/{filename}"
 
 
 def _validate(form):
@@ -111,9 +128,10 @@ def add_expense():
                 flash(e, "error")
             return render_template(
                 "expenses/form.html", expense=cleaned, mode="add",
-                categories=_categories_for_dropdown(),
+                categories=_categories_for_dropdown(), current_receipt=None,
             )
 
+        receipt_path = _save_receipt(request.files.get("receipt"))
         _repo().add(
             user_id=current_user_id(),
             category_id=cleaned["category_id"],
@@ -122,6 +140,7 @@ def add_expense():
             expense_date=cleaned["expense_date"],
             payment_method=cleaned["payment_method"],
             note=cleaned["note"],
+            receipt_path=receipt_path or "",
         )
         _refresh_alerts(current_user_id())
         flash("Expense added.", "success")
@@ -129,7 +148,7 @@ def add_expense():
 
     return render_template(
         "expenses/form.html", expense=None, mode="add",
-        categories=_categories_for_dropdown(),
+        categories=_categories_for_dropdown(), current_receipt=None,
     )
 
 
@@ -154,8 +173,12 @@ def edit_expense(expense_id):
             return render_template(
                 "expenses/form.html", expense=cleaned, mode="edit",
                 expense_id=expense_id, categories=_categories_for_dropdown(),
+                current_receipt=expense.receipt_path,
             )
 
+        new_receipt = _save_receipt(request.files.get("receipt"))
+        if new_receipt:
+            cleaned["receipt_path"] = new_receipt
         repo.update(expense_id, cleaned)
         _refresh_alerts(current_user_id())
         flash("Expense updated.", "success")
@@ -172,6 +195,7 @@ def edit_expense(expense_id):
     return render_template(
         "expenses/form.html", expense=form_values, mode="edit",
         expense_id=expense_id, categories=_categories_for_dropdown(),
+        current_receipt=expense.receipt_path,
     )
 
 

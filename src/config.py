@@ -21,3 +21,6 @@ DEV_USER_ID = 1
 
 # Folder for uploaded profile pictures.
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
+
+RECEIPTS_FOLDER = os.path.join(UPLOAD_FOLDER, "receipts")
+ALLOWED_RECEIPT_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}

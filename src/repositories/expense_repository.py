@@ -63,7 +63,7 @@ class ExpenseRepository:
         return expenses
 
     def add(self, user_id, category_id, title, amount, expense_date,
-            payment_method, note="", rule_id="", share_id=""):
+            payment_method, note="", rule_id="", share_id="", receipt_path=""):
         now = _now()
         row = {
             "user_id": user_id,
@@ -79,6 +79,7 @@ class ExpenseRepository:
             "deleted_at": "",
             "created_at": now,
             "updated_at": now,
+            "receipt_path": receipt_path,
         }
         return self.file.insert(ENTITY, ID_FIELD, row)
 
