@@ -41,6 +41,8 @@ class RepositoryFactory:
     def get_repository(entity_type):
         if entity_type not in _REGISTRY:
             raise ValueError(f"Unknown repository type: {entity_type}")
+
         module_name, class_name = _REGISTRY[entity_type]
         module = importlib.import_module(module_name)
+
         return getattr(module, class_name)()

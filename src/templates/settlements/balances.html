@@ -1,0 +1,87 @@
+
+{% extends "base.html" %}
+
+{% block title %}Group Balances{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <h2>Group Balances</h2>
+
+    <p>Group ID: {{ group_id }}</p>
+
+    <h3>Members' Balances</h3>
+
+    {% if balances %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Member ID</th>
+                    <th>Net Balance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for member_id, amount in balances.items() %}
+                <tr>
+                    <td>{{ member_id }}</td>
+
+                    <td>{{ "%.2f"|format(amount) }}</td>
+
+                    <td>
+                        {% if amount > 0 %}
+                            Receives money
+                        {% elif amount < 0 %}
+                            Owes money
+                        {% else %}
+                            Settled
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No balance information available.</p>
+    {% endif %}
+
+
+    <h3>Suggested Transfers</h3>
+
+    {% if transfers %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for transfer in transfers %}
+                <tr>
+                    <td>{{ transfer["from"] }}</td>
+
+                    <td>{{ transfer["to"] }}</td>
+
+                    <td>{{ "%.2f"|format(transfer["amount"]) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No transfers are needed.</p>
+    {% endif %}
+
+
+    <a
+        href="{{ url_for('settlement.settle', group_id=group_id) }}"
+        class="btn btn-primary"
+    >
+        Create Settlement
+    </a>
+
+</div>
+{% endblock %}
