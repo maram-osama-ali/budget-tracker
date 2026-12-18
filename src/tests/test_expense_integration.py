@@ -8,7 +8,7 @@ from repositories.expense_repository import ExpenseRepository
 FIELDS = [
     "expense_id", "user_id", "category_id", "title", "amount", "expense_date",
     "payment_method", "note", "rule_id", "share_id", "is_deleted",
-    "deleted_at", "created_at", "updated_at",
+    "deleted_at", "created_at", "updated_at", "receipt_path",
 ]
 
 
