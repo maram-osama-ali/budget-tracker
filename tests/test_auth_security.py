@@ -43,7 +43,7 @@ def setup_app(monkeypatch):
         get_fake_repository
     )
 
-    app = create_app({
+    app = create_app(test_config={
         "TESTING": True,
         "SECRET_KEY": "test-secret-key"
     })

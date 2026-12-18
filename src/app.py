@@ -1,4 +1,4 @@
-
+﻿
 """BridgeBudget application factory (MVC with Flask Blueprints)."""
 
 from datetime import timedelta
@@ -25,12 +25,16 @@ from controllers.search_controller import search_bp
 from controllers.settlement_controller import settlement_bp
 
 
-def create_app(test_config=None):
+def create_app(config_class=None, test_config=None):
     """Create and configure the Flask application."""
 
     app = Flask(__name__)
 
-    app.config["SECRET_KEY"] = config.SECRET_KEY
+    if config_class is None:
+        config_class = config.DevelopmentConfig
+
+    app.config.from_object(config_class)
+
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(
         minutes=config.SESSION_TIMEOUT_MINUTES
     )
@@ -83,4 +87,3 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
-   
