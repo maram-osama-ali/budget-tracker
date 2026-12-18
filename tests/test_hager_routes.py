@@ -124,3 +124,34 @@ def test_budget_edit_and_duplicate_limit(client):
     response = client.post("/budgets/2/edit", data={"limit_amount": "1200", "alert_threshold": "75"}, follow_redirects=True)
     assert "Budget limit updated." in response.text
     assert "940.50 of 1200.00 spent" in response.text
+
+
+def test_goals_add_money_edit_and_delete(client):
+    response = client.post("/goals/add", data={"name": "Trip", "target_amount": "0", "target_date": ""}, follow_redirects=True)
+    assert "Target must be greater than zero." in response.text
+
+    response = client.post("/goals/add", data={"name": "Trip", "target_amount": "500", "target_date": ""}, follow_redirects=True)
+    assert "Savings goal added." in response.text
+
+    response = client.post("/goals/2/add-money", data={"amount": "-5"}, follow_redirects=True)
+    assert "Amount must be greater than zero." in response.text
+
+    response = client.post("/goals/2/add-money", data={"amount": "500"}, follow_redirects=True)
+    assert "Money added to your goal." in response.text
+    assert "Completed" in response.text
+
+    assert client.get("/goals/2/edit").status_code == 200
+    response = client.post("/goals/2/edit", data={"name": "Big trip", "target_amount": "800", "target_date": ""}, follow_redirects=True)
+    assert "Savings goal updated." in response.text
+
+    response = client.post("/goals/2/delete", follow_redirects=True)
+    assert "Savings goal deleted." in response.text
+
+
+def test_user_cannot_change_another_users_goal(client):
+    with client.session_transaction() as session:
+        session["user_id"] = "2"
+
+    assert "Savings goal not found." in client.post("/goals/1/add-money", data={"amount": "5"}, follow_redirects=True).text
+    assert "Savings goal not found." in client.get("/goals/1/edit", follow_redirects=True).text
+    assert "Savings goal not found." in client.post("/goals/1/delete", follow_redirects=True).text
