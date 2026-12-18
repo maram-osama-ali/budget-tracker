@@ -1,5 +1,5 @@
 
-"""Member 1 (FR-03): Profile Management and Bonus FR-23/FR-24."""
+"""Member 1 (FR-03): Profile Management and Bonus FR-24."""
 
 import os
 import re
@@ -201,70 +201,6 @@ def index():
         user=user,
         notification_prefs=notification_prefs
     )
-
-
-# Bonus FR-23: Change Password
-@profile_bp.route("/change-password", methods=["GET", "POST"])
-def change_password():
-
-    if not session.get("user_id"):
-        flash("Please login first.", "error")
-        return redirect(url_for("auth.login"))
-
-    user_repo = RepositoryFactory.get_repository("user")
-    user = user_repo.get_by_id(session["user_id"])
-
-    if not user:
-        session.clear()
-        return redirect(url_for("auth.login"))
-
-    if request.method == "POST":
-
-        current_password = request.form.get("current_password", "")
-        new_password = request.form.get("new_password", "")
-        confirm_password = request.form.get("confirm_password", "")
-
-        password_matches = bcrypt.checkpw(
-            current_password.encode("utf-8"),
-            user["password_hash"].encode("utf-8")
-        )
-
-        if not password_matches:
-            flash("Current password is incorrect.", "error")
-            return render_template("change_password.html")
-
-        if (
-            len(new_password) < 8
-            or not re.search(r"[A-Za-z]", new_password)
-            or not re.search(r"\d", new_password)
-        ):
-            flash(
-                "New password must be at least 8 characters and contain a letter and a number.",
-                "error"
-            )
-            return render_template("change_password.html")
-
-        if new_password != confirm_password:
-            flash("New passwords do not match.", "error")
-            return render_template("change_password.html")
-
-        if new_password == current_password:
-            flash("New password must be different from the current password.", "error")
-            return render_template("change_password.html")
-
-        new_password_hash = bcrypt.hashpw(
-            new_password.encode("utf-8"),
-            bcrypt.gensalt()
-        ).decode("utf-8")
-
-        user_repo.update(user["user_id"], {
-            "password_hash": new_password_hash
-        })
-
-        flash("Password changed successfully.", "success")
-        return redirect(url_for("profile.index"))
-
-    return render_template("change_password.html")
 
 
 # Bonus FR-24: Export My Data as CSV
@@ -514,3 +450,4 @@ def export_data():
     )
 
     return response
+
