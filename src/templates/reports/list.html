@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="bb-page-header">
+  <div>
+    <h1>Reports</h1>
+    <p>See your income, spending and budgets for any period.</p>
+  </div>
+</div>
+
+<div class="card bb-card mb-4">
+  <div class="card-body">
+    <h2 class="h5 mb-3">New report</h2>
+    <form method="post" action="{{ url_for('report.generate') }}" class="row g-3 align-items-end">
+      <div class="col-sm-4">
+        <label class="form-label" for="start">From</label>
+        <input class="form-control" type="date" id="start" name="start" value="{{ form.start }}" required>
+      </div>
+      <div class="col-sm-4">
+        <label class="form-label" for="end">To</label>
+        <input class="form-control" type="date" id="end" name="end" value="{{ form.end }}" required>
+      </div>
+      <div class="col-sm-4">
+        <button class="btn btn-primary w-100" type="submit">Generate report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card bb-card">
+  <div class="card-body">
+    <h2 class="h5 mb-3">History</h2>
+    {% if reports %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Period</th>
+            <th>Generated</th>
+            <th>Last format</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for report in reports %}
+          <tr>
+            <td class="text-nowrap">{{ report.period_start }} to {{ report.period_end }}</td>
+            <td class="text-nowrap">{{ report.generated_at }}</td>
+            <td>{{ report.format }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('report.view', report_id=report.report_id) }}">View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">You haven't generated any reports yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

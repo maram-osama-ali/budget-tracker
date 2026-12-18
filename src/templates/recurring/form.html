@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit Rule" if mode == "edit" else "Add Rule" }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ "Edit Rule" if mode == "edit" else "Add Rule" }}</h1>
+<div class="card bb-card">
+  <div class="card-body">
+    <form method="post" action="{{ url_for('recurring.edit', rule_id=rule_id) if mode == 'edit' else url_for('recurring.add') }}">
+      <div class="mb-3">
+        <label class="form-label">Title</label>
+        <input type="text" class="form-control" name="title" value="{{ rule.title if rule else '' }}" required>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Amount</label>
+          <input type="number" step="0.01" min="0.01" class="form-control" name="amount" value="{{ rule.amount if rule else '' }}" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Category</label>
+          <select class="form-select" name="category_id" required>
+            <option value="">Select category</option>
+            {% for c in categories %}
+            <option value="{{ c.category_id }}" {% if rule and rule.category_id|string == c.category_id|string %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Frequency</label>
+          <select class="form-select" name="frequency" required>
+            {% for f in frequencies %}
+            <option value="{{ f }}" {% if rule and rule.frequency == f %}selected{% endif %}>{{ f }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Start Date</label>
+          <input type="date" class="form-control" name="start_date" value="{{ rule.start_date if rule else '' }}" required>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">End Date (optional)</label>
+          <input type="date" class="form-control" name="end_date" value="{{ rule.end_date if rule else '' }}">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Payment Method</label>
+        <select class="form-select" name="payment_method" required>
+          {% for m in ("card", "cash", "bank_transfer") %}
+          <option value="{{ m }}" {% if rule and rule.payment_method == m %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Note</label>
+        <input type="text" class="form-control" name="note" value="{{ rule.note if rule else '' }}">
+      </div>
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('recurring.index') }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
