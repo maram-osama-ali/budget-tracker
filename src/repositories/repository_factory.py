@@ -35,6 +35,18 @@ _REGISTRY = {
     "income": ("repositories.income_repository", "IncomeRepository"),
     "search": ("repositories.search_repository", "SearchRepository"),
 
+    # Eman - FR-14
+    "budget_limit": (
+        "repositories.budget_limit_repository",
+        "BudgetLimitRepository"
+    ),
+
+    # Eman - FR-16 / FR-22
+    "report": (
+        "repositories.report_repository",
+        "ReportRepository"
+    ),
+
     # Aya - FR-15
     "settlement": (
         "repositories.settlement_repository",

@@ -1,3 +1,4 @@
+
 """Repository Pattern: all expenses.csv access goes through here.
 
 Controllers must never touch FileManager or the CSV directly — same rule
@@ -48,7 +49,7 @@ class ExpenseRepository:
         ]
 
     def add(self, user_id, category_id, title, amount, expense_date,
-            payment_method, note=""):
+            payment_method, note="", share_id=""):
         """FR-04. Returns the new expense_id."""
         now = _now()
         row = {
@@ -60,7 +61,7 @@ class ExpenseRepository:
             "payment_method": payment_method,
             "note": note,
             "rule_id": "",
-            "share_id": "",
+            "share_id": share_id,
             "is_deleted": "0",
             "deleted_at": "",
             "created_at": now,
