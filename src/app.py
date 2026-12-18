@@ -1,4 +1,3 @@
-
 """BridgeBudget entry point (MVC with Flask Blueprints)."""
 
 from datetime import timedelta
@@ -9,6 +8,8 @@ import config
 from controllers.auth_controller import auth_bp
 from controllers.profile_controller import profile_bp
 from controllers.expense_controller import expense_bp
+
+from controllers.dashboard_controller import dashboard_bp
 from controllers.group_controller import group_bp
 from controllers.notification_controller import notification_bp
 from controllers.category_controller import category_bp
@@ -28,6 +29,7 @@ for blueprint in (
     auth_bp,
     profile_bp,
     expense_bp,
+    dashboard_bp,
     group_bp,
     notification_bp,
     category_bp,
@@ -51,11 +53,11 @@ def require_login():
     # Allow login, registration and logout pages.
     if endpoint and endpoint.startswith("auth."):
         return None
-
+    
     # All other pages require an authenticated session.
     if not session.get("user_id"):
         return redirect(url_for("auth.login"))
-
+    
     return None
 
 

@@ -11,12 +11,20 @@
 
 <div class="row g-3">
   <div class="col-sm-6 col-xl-4">
+    <a class="bb-tile" href="{{ url_for('dashboard.index') }}">
+      <span class="bb-tile-icon">D</span>
+      <h3>Dashboard</h3>
+      <p>See income vs expenses, spending by category and your monthly trend.</p>
+    </a>
+  </div>
+  <div class="col-sm-6 col-xl-4">
     <a class="bb-tile" href="{{ url_for('expense.index') }}">
       <span class="bb-tile-icon">E</span>
       <h3>Expenses</h3>
       <p>Record, edit and delete what you spend, with a 10-second undo.</p>
     </a>
   </div>
+  
   <div class="col-sm-6 col-xl-4">
     <a class="bb-tile" href="{{ url_for('income.index') }}">
       <span class="bb-tile-icon">I</span>
