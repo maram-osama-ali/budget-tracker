@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Dashboard</h1>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card bb-card"><div class="card-body">
+    <div class="text-muted">Income</div><div class="h4">{{ "%.2f"|format(totals.income) }}</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card bb-card"><div class="card-body">
+    <div class="text-muted">Expenses</div><div class="h4">{{ "%.2f"|format(totals.expenses) }}</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card bb-card"><div class="card-body">
+    <div class="text-muted">Balance</div><div class="h4">{{ "%.2f"|format(totals.balance) }}</div>
+  </div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card bb-card"><div class="card-body">
+    <h2 class="h6">Spending by Category</h2>
+    <div style="max-width: 280px; margin: 0 auto;">
+      <canvas id="categoryChart"></canvas>
+    </div>
+  </div></div></div>
+  <div class="col-lg-7"><div class="card bb-card"><div class="card-body">
+    <h2 class="h6">Monthly Trend</h2>
+    <canvas id="trendChart"></canvas>
+  </div></div></div>
+</div>
+
+<div class="card bb-card mt-3">
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead><tr><th>Date</th><th>Title</th><th class="text-end">Amount</th></tr></thead>
+      <tbody>
+        {% for e in recent %}
+        <tr><td>{{ e.expense_date }}</td><td>{{ e.title }}</td><td class="text-end">{{ "%.2f"|format(e.amount) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script id="categoryData" type="application/json">{{ by_category | tojson }}</script>
+<script id="trendData" type="application/json">{{ trend | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+var byCategory = JSON.parse(document.getElementById('categoryData').textContent);
+var trend = JSON.parse(document.getElementById('trendData').textContent);
+
+new Chart(document.getElementById('categoryChart'), {
+  type: 'pie',
+  data: {
+    labels: byCategory.map(function (c) { return c.name; }),
+    datasets: [{
+      data: byCategory.map(function (c) { return c.amount; }),
+      backgroundColor: byCategory.map(function (c) { return c.color; })
+    }]
+  }
+});
+
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: trend.map(function (t) { return t.month; }),
+    datasets: [
+      {label: 'Income', data: trend.map(function (t) { return t.income; }), borderColor: '#2a9d8f'},
+      {label: 'Expenses', data: trend.map(function (t) { return t.expenses; }), borderColor: '#e76f51'}
+    ]
+  }
+});
+</script>
+{% endblock %}
