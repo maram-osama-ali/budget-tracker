@@ -18,6 +18,7 @@ from controllers.search_controller import search_bp
 from controllers.budget_controller import budget_bp
 from controllers.report_controller import report_bp
 from controllers.goal_controller import goal_bp
+from controllers.shared_bill_controller import bill_bp
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = config.SECRET_KEY
@@ -39,6 +40,7 @@ for blueprint in (
     budget_bp,
     report_bp,
     goal_bp,
+    bill_bp,
 ):
     app.register_blueprint(blueprint)
 

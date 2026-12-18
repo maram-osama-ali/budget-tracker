@@ -25,6 +25,7 @@ _REGISTRY = {
     "notification_preference": ("repositories.notification_preference_repository", "NotificationPreferenceRepository"),
     "shared_bill": ("repositories.shared_bill_repository", "SharedBillRepository"),
     "bill_share": ("repositories.bill_share_repository", "BillShareRepository"),
+    "bill_comment": ("repositories.bill_comment_repository", "BillCommentRepository"),
     # Member 4
     "category": ("repositories.category_repository", "CategoryRepository"),
     "income": ("repositories.income_repository", "IncomeRepository"),
