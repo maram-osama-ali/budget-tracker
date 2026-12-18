@@ -148,6 +148,37 @@ class ReportRepository:
             "expense_change": round(total_expenses - previous_expenses, 2),
         }
 
+    def get_group_balances(self, user_id):
+        try:
+            from models.balance_calculator import BalanceCalculator
+        except ImportError:
+            return []
+
+        groups = {}
+        for row in self.files.read_all("groups"):
+            if row.get("status") != "deleted":
+                groups[row["group_id"]] = row["name"]
+
+        shared_bills = self.files.read_all("shared_bills")
+        bill_shares = self.files.read_all("bill_shares")
+        memberships = self.files.read_all("memberships")
+        settlements = self.files.read_all("settlements")
+        calculator = BalanceCalculator()
+
+        balances = []
+        for membership in memberships:
+            if membership["user_id"] != str(user_id):
+                continue
+            if membership["group_id"] not in groups:
+                continue
+            try:
+                group_balances = calculator.net_balances(membership["group_id"], shared_bills, bill_shares, memberships, settlements)
+            except (ValueError, KeyError):
+                continue
+            amount = group_balances.get(str(membership["membership_id"]), 0)
+            balances.append({"group": groups[membership["group_id"]], "balance": round(float(amount), 2)})
+        return balances
+
     def build_summary(self, user_id, start, end):
         names = self.get_category_names(user_id)
         expenses = self.get_expenses(user_id, start, end)
@@ -162,4 +193,5 @@ class ReportRepository:
             "top_expenses": self.get_top_expenses(expenses, names),
             "budgets": self.get_budgets(user_id, start, end),
             "previous": self.get_previous(user_id, start, end, total_expenses),
+            "group_balances": self.get_group_balances(user_id),
         }
