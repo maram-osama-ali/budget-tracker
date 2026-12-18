@@ -1,5 +1,5 @@
 
-"""Member 1 (FR-03): Profile Management and Bonus FR-23/FR-24."""
+"""Member 1 (FR-03): Profile Management, Bonus FR-23 and FR-24."""
 
 import os
 import re
@@ -514,3 +514,4 @@ def export_data():
     )
 
     return response
+

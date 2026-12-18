@@ -697,3 +697,28 @@ h4, .h4, h5, .h5 { font-size: 1.05rem; font-weight: 600; }
   --bs-btn-active-bg: var(--bb-teal-900);
   --bs-btn-active-border-color: var(--bb-teal-900);
 }
+
+.bb-skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 2000;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--bb-amber);
+  color: var(--bb-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bb-skip-link:focus {
+  top: 12px;
+}
+
+.bb-nav-link:focus-visible,
+.bb-user-logout:focus-visible,
+.bb-bell:focus-visible,
+.bb-brand:focus-visible {
+  outline: 2px solid var(--bb-amber);
+  outline-offset: 2px;
+}

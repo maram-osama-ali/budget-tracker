@@ -1,9 +1,3 @@
-"""Repository Pattern: all expenses.csv access goes through here.
-
-Controllers must never touch FileManager or the CSV directly — same rule
-as Lab 8. FR-06 asks for a 10-second undo window, so delete is a soft
-delete (is_deleted flag) instead of removing the row.
-"""
 from datetime import datetime
 
 from core.file_singleton import FileManager
@@ -12,7 +6,6 @@ from models.expense import Expense
 ENTITY = "expenses"
 ID_FIELD = "expense_id"
 UNDO_WINDOW_SECONDS = 10
-
 TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 
@@ -25,11 +18,9 @@ class ExpenseRepository:
         self.file = FileManager()
 
     def get_by_user(self, user_id, include_deleted=False):
-        """Active expenses for one user, newest first."""
         rows = self.file.read_all(ENTITY)
         expenses = [
-            Expense(**row)
-            for row in rows
+            Expense(**row) for row in rows
             if row["user_id"] == str(user_id)
             and (include_deleted or row["is_deleted"] != "1")
         ]
@@ -41,15 +32,38 @@ class ExpenseRepository:
         return Expense(**row) if row else None
 
     def get_recently_deleted(self, user_id):
-        """Soft-deleted expenses still inside the FR-06 10-second undo window."""
         return [
             e for e in self.get_by_user(user_id, include_deleted=True)
             if e.is_deleted and self.can_undo(e)
         ]
 
+    def filter(self, user_id, start_date=None, end_date=None, category_id=None,
+               min_amount=None, max_amount=None, sort="date_desc"):
+        expenses = self.get_by_user(user_id)
+        if start_date:
+            expenses = [e for e in expenses if e.expense_date >= start_date]
+        if end_date:
+            expenses = [e for e in expenses if e.expense_date <= end_date]
+        if category_id:
+            expenses = [e for e in expenses if str(e.category_id) == str(category_id)]
+        if min_amount:
+            expenses = [e for e in expenses if e.amount >= float(min_amount)]
+        if max_amount:
+            expenses = [e for e in expenses if e.amount <= float(max_amount)]
+
+        key_funcs = {
+            "date_desc": (lambda e: e.expense_date, True),
+            "date_asc": (lambda e: e.expense_date, False),
+            "amount_desc": (lambda e: e.amount, True),
+            "amount_asc": (lambda e: e.amount, False),
+            "title_asc": (lambda e: e.title.lower(), False),
+        }
+        key, reverse = key_funcs.get(sort, key_funcs["date_desc"])
+        expenses.sort(key=key, reverse=reverse)
+        return expenses
+
     def add(self, user_id, category_id, title, amount, expense_date,
-            payment_method, note=""):
-        """FR-04. Returns the new expense_id."""
+            payment_method, note="", rule_id="", share_id=""):
         now = _now()
         row = {
             "user_id": user_id,
@@ -59,25 +73,21 @@ class ExpenseRepository:
             "expense_date": expense_date,
             "payment_method": payment_method,
             "note": note,
-            "rule_id": "",
-            "share_id": "",
+            "rule_id": rule_id,
+            "share_id": share_id,
             "is_deleted": "0",
             "deleted_at": "",
             "created_at": now,
             "updated_at": now,
         }
-        # TODO: once the budget module exists, trigger its recalculation here.
         return self.file.insert(ENTITY, ID_FIELD, row)
 
     def update(self, expense_id, changes):
-        """FR-05. `changes` is a dict of the fields being edited."""
         changes = dict(changes)
         changes["updated_at"] = _now()
-        # TODO: once the budget module exists, trigger its recalculation here.
         return self.file.update(ENTITY, ID_FIELD, expense_id, changes)
 
     def soft_delete(self, expense_id):
-        """FR-06. Row stays in the file, marked deleted, until the undo window passes."""
         return self.file.update(ENTITY, ID_FIELD, expense_id, {
             "is_deleted": "1",
             "deleted_at": _now(),
