@@ -25,15 +25,13 @@
 
       <div class="col-md-2">
         <label class="form-label" for="start_date">Start Date</label>
-        <input type="date" class="form-control"
-               id="start_date" name="start_date"
+        <input type="date" class="form-control" id="start_date" name="start_date"
                value="{{ filters.get('start_date','') }}">
       </div>
 
       <div class="col-md-2">
         <label class="form-label" for="end_date">End Date</label>
-        <input type="date" class="form-control"
-               id="end_date" name="end_date"
+        <input type="date" class="form-control" id="end_date" name="end_date"
                value="{{ filters.get('end_date','') }}">
       </div>
 
@@ -50,16 +48,14 @@
       <div class="col-md-2">
         <label class="form-label" for="min_amount">Min Amount</label>
         <input type="number" step="0.01" class="form-control"
-               id="min_amount" name="min_amount"
-               placeholder="Minimum"
+               id="min_amount" name="min_amount" placeholder="Minimum"
                value="{{ filters.get('min_amount','') }}">
       </div>
 
       <div class="col-md-2">
         <label class="form-label" for="max_amount">Max Amount</label>
         <input type="number" step="0.01" class="form-control"
-               id="max_amount" name="max_amount"
-               placeholder="Maximum"
+               id="max_amount" name="max_amount" placeholder="Maximum"
                value="{{ filters.get('max_amount','') }}">
       </div>
 
@@ -90,6 +86,7 @@
             <th class="text-end">Amount</th>
             <th>Payment</th>
             <th>Note</th>
+            <th>Receipt</th>
             <th><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
@@ -101,10 +98,22 @@
               <td class="text-end">{{ "%.2f"|format(e.amount) }}</td>
               <td>{{ e.payment_method }}</td>
               <td>{{ e.note }}</td>
+              <td>
+                {% if e.receipt_path %}
+                  <a href="{{ url_for('static', filename=e.receipt_path) }}" target="_blank">
+                    <img src="{{ url_for('static', filename=e.receipt_path) }}"
+                         style="width:32px;height:32px;object-fit:cover;border-radius:4px;">
+                  </a>
+                {% else %}
+                  <span class="text-muted">&mdash;</span>
+                {% endif %}
+              </td>
               <td class="text-end">
                 {% if not e.is_from_shared_bill %}
-                  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('expense.edit_expense', expense_id=e.id) }}">Edit</a>
-                  <form method="post" action="{{ url_for('expense.delete_expense', expense_id=e.id) }}"
+                  <a class="btn btn-sm btn-outline-secondary"
+                     href="{{ url_for('expense.edit_expense', expense_id=e.id) }}">Edit</a>
+                  <form method="post"
+                        action="{{ url_for('expense.delete_expense', expense_id=e.id) }}"
                         class="d-inline" onsubmit="return confirm('Delete this expense?');">
                     <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                   </form>
@@ -114,7 +123,7 @@
               </td>
             </tr>
           {% else %}
-            <tr><td colspan="6" class="text-center text-muted py-3">No expenses yet.</td></tr>
+            <tr><td colspan="7" class="text-center text-muted py-3">No expenses yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>
