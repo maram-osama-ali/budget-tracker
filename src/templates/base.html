@@ -35,6 +35,8 @@
           <a class="bb-nav-link {% if request.blueprint == 'group' %}active{% endif %}" href="{{ url_for('group.index') }}"><span class="bb-nav-box"></span>Groups</a>
           <a class="bb-nav-link {% if request.blueprint == 'notification' %}active{% endif %}" href="{{ url_for('notification.index') }}"><span class="bb-nav-box"></span>Notifications</a>
           <a class="bb-nav-link {% if request.blueprint == 'profile' %}active{% endif %}" href="{{ url_for('profile.index') }}"><span class="bb-nav-box"></span>Profile</a>
+          <a class="bb-nav-link {% if request.blueprint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.index') }}"><span class="bb-nav-box"></span>Dashboard</a>
+          <a class="bb-nav-link {% if request.blueprint == 'recurring' %}active{% endif %}" href="{{ url_for('recurring.index') }}"><span class="bb-nav-box"></span>Recurring</a>
         </nav>
 
         <div class="bb-user">
