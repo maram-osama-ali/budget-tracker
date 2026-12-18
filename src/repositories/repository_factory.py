@@ -32,6 +32,7 @@ _REGISTRY = {
     "search": ("repositories.search_repository", "SearchRepository"),
     "budget_limit": ("repositories.budget_limit_repository", "BudgetLimitRepository"),
     "report": ("repositories.report_repository", "ReportRepository"),
+    "savings_goal": ("repositories.savings_goal_repository", "SavingsGoalRepository"),
 }
 
 
