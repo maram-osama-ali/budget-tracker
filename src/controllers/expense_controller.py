@@ -1,30 +1,10 @@
-"""Member 2 (FR-04, FR-05, FR-06): Expenses.
-
-PLACEHOLDER: replace the route below with your real pages.
-Keep the blueprint variable name `expense_bp`, because app.py imports it.
-"""
-
 from datetime import date, datetime
-from functools import wraps
-
-from flask import Blueprint, flash, redirect, render_template, request, url_for, session
-
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from repositories.repository_factory import RepositoryFactory
 from core.session_helper import current_user_id
 
 
-def login_required(view):
-    @wraps(view)
-    def wrapped_view(*args, **kwargs):
-        if "user_id" not in session:
-            flash("Please log in first.", "error")
-            return redirect(url_for("auth.login"))
-        return view(*args, **kwargs)
-    return wrapped_view
-
-
 expense_bp = Blueprint("expense", __name__, url_prefix="/expenses")
-
 DATE_FORMAT = "%Y-%m-%d"
 
 
@@ -35,6 +15,13 @@ def _repo():
 def _categories_for_dropdown():
     cat_repo = RepositoryFactory.get_repository("category")
     return cat_repo.get_for_user(current_user_id())
+
+
+def _refresh_alerts(user_id):
+    try:
+        RepositoryFactory.get_repository("dashboard").refresh_alerts(user_id)
+    except Exception:
+        pass
 
 
 def _validate(form):
@@ -84,11 +71,25 @@ def _validate(form):
 
 @expense_bp.route("/", endpoint="index")
 @expense_bp.route("/")
-@login_required
 def list_expenses():
-    repo = _repo()
     user_id = current_user_id()
-    expenses = repo.get_by_user(user_id)
+    args = request.args
+    has_filters = any(args.get(k) for k in
+                       ("start_date", "end_date", "category_id", "min_amount", "max_amount", "sort"))
+    repo = _repo()
+    if has_filters:
+        expenses = repo.filter(
+            user_id,
+            start_date=args.get("start_date") or None,
+            end_date=args.get("end_date") or None,
+            category_id=args.get("category_id") or None,
+            min_amount=args.get("min_amount") or None,
+            max_amount=args.get("max_amount") or None,
+            sort=args.get("sort", "date_desc"),
+        )
+    else:
+        expenses = repo.get_by_user(user_id)
+
     recently_deleted = repo.get_recently_deleted(user_id)
     total = sum(e.amount for e in expenses)
     return render_template(
@@ -96,11 +97,12 @@ def list_expenses():
         expenses=expenses,
         recently_deleted=recently_deleted,
         total=total,
+        categories=_categories_for_dropdown(),
+        filters=args,
     )
 
 
 @expense_bp.route("/add", methods=["GET", "POST"])
-@login_required
 def add_expense():
     if request.method == "POST":
         errors, cleaned = _validate(request.form)
@@ -121,6 +123,7 @@ def add_expense():
             payment_method=cleaned["payment_method"],
             note=cleaned["note"],
         )
+        _refresh_alerts(current_user_id())
         flash("Expense added.", "success")
         return redirect(url_for("expense.list_expenses"))
 
@@ -131,7 +134,6 @@ def add_expense():
 
 
 @expense_bp.route("/<int:expense_id>/edit", methods=["GET", "POST"])
-@login_required
 def edit_expense(expense_id):
     repo = _repo()
     expense = repo.get_by_id(expense_id)
@@ -155,6 +157,7 @@ def edit_expense(expense_id):
             )
 
         repo.update(expense_id, cleaned)
+        _refresh_alerts(current_user_id())
         flash("Expense updated.", "success")
         return redirect(url_for("expense.list_expenses"))
 
@@ -173,7 +176,6 @@ def edit_expense(expense_id):
 
 
 @expense_bp.route("/<int:expense_id>/delete", methods=["POST"])
-@login_required
 def delete_expense(expense_id):
     repo = _repo()
     expense = repo.get_by_id(expense_id)
@@ -192,7 +194,6 @@ def delete_expense(expense_id):
 
 
 @expense_bp.route("/<int:expense_id>/undo", methods=["POST"])
-@login_required
 def undo_delete(expense_id):
     repo = _repo()
     expense = repo.get_by_id(expense_id)
