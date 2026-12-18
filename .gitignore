@@ -1,25 +1,19 @@
+# Runtime CSV files created by init_data.py (only seed/ is committed)
+data/
 
 # Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
 venv/
 .venv/
-env/
+__pycache__/
+*.pyc
 
-# Environment variables
+# Local settings
 .env
 
-# Application data
-src/data/
-
-# IDE and OS
+# Editors and OS
 .vscode/
 .DS_Store
 Thumbs.db
-
-# Pytest
 .pytest_cache/
 
 # Test coverage

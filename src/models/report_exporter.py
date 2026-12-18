@@ -1,10 +1,7 @@
 import csv
 import io
 
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from models.pdf_adapter import ReportLabPdfAdapter
 
 
 def report_rows(report):
@@ -40,23 +37,8 @@ def export_csv(report):
 
 
 def export_pdf(report):
-    buffer = io.BytesIO()
-    document = SimpleDocTemplate(buffer, pagesize=A4, title=report.file_name("pdf"))
-    styles = getSampleStyleSheet()
-
-    table = Table(report_rows(report), colWidths=[110, 230, 150])
-    table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#115e58")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cccccc")),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-    ]))
-
-    content = [
-        Paragraph("BridgeBudget report", styles["Title"]),
-        Paragraph(f"{report.period_start} to {report.period_end}", styles["Normal"]),
-        Spacer(1, 12),
-        table,
-    ]
-    document.build(content)
-    return buffer.getvalue()
+    pdf = ReportLabPdfAdapter(report.file_name("pdf"))
+    pdf.add_title("BridgeBudget report")
+    pdf.add_text(f"{report.period_start} to {report.period_end}")
+    pdf.add_table(report_rows(report))
+    return pdf.build()

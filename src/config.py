@@ -1,3 +1,4 @@
+
 """Project settings shared by every part of BridgeBudget."""
 import os
 
@@ -21,3 +22,28 @@ DEV_USER_ID = 1
 
 # Folder for uploaded profile pictures.
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
+
+
+class DevelopmentConfig:
+    SECRET_KEY = SECRET_KEY
+    DEBUG = True
+    TESTING = False
+
+
+class TestingConfig:
+    SECRET_KEY = "test-secret-key"
+    DEBUG = False
+    TESTING = True
+
+
+class ProductionConfig:
+    SECRET_KEY = os.environ.get("SECRET_KEY")
+    DEBUG = False
+    TESTING = False
+
+    @staticmethod
+    def validate():
+        if not ProductionConfig.SECRET_KEY:
+            raise RuntimeError(
+                "SECRET_KEY must be set in production."
+            )

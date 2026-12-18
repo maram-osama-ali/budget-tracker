@@ -1,0 +1,1 @@
+rule_id,user_id,category_id,title,amount,payment_method,note,frequency,start_date,next_date,end_date,status,created_at,updated_at
