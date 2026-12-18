@@ -46,12 +46,12 @@ SRS criteria: at least 4 of 5 first-time users add an expense without help withi
 | User | Time (s) | Needed help? | Success (≤ 60 s, no help) |
 |---|---|---|---|
 | 1 | < 60 | No | Yes |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
 
-Pass if at least 4 rows are "Yes".
+Pass if at least 4 of 5 participants succeed. Only one first-time participant was available, and she succeeded, so this part of NFR-4 is **not fully verified** (1 of 5 run, 1 of 1 passed).
+
+Supporting automated evidence (`tests/test_usability_flow.py`, does not replace the user test):
+- `test_add_expense_is_reachable_from_home_and_every_field_has_a_label`: the home page links straight to Add expense, the form has an `<h1>`, the skip link, and a linked label for every field.
+- `test_add_expense_takes_one_form_and_one_click`: adding an expense is one form and one Save click, followed by the "Expense added." message and the new row in the list.
 
 **B. Lighthouse.** In Chrome open each page below → F12 → Lighthouse → Category: Accessibility → Analyze page load. Record the score and attach screenshots in the appendix.
 
