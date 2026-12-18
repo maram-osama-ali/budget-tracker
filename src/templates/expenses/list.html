@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block title %}Expenses{% endblock %}
 
@@ -17,6 +18,67 @@
       </div>
     {% endfor %}
   {% endif %}
+
+  <!-- Expense Filters -->
+  <form method="get" class="card bb-card p-3 mb-3">
+    <div class="row g-3">
+
+      <div class="col-md-2">
+        <label class="form-label">Start Date</label>
+        <input type="date" class="form-control"
+               name="start_date"
+               value="{{ filters.get('start_date','') }}">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">End Date</label>
+        <input type="date" class="form-control"
+               name="end_date"
+               value="{{ filters.get('end_date','') }}">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Category</label>
+        <select class="form-select" name="category_id">
+          <option value="">All categories</option>
+          {% for c in categories %}
+            <option value="{{ c.category_id }}" {% if filters.get('category_id') == c.category_id|string %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Min Amount</label>
+        <input type="number" step="0.01" class="form-control"
+               name="min_amount"
+               placeholder="Minimum"
+               value="{{ filters.get('min_amount','') }}">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Max Amount</label>
+        <input type="number" step="0.01" class="form-control"
+               name="max_amount"
+               placeholder="Maximum"
+               value="{{ filters.get('max_amount','') }}">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Sort By</label>
+        <select class="form-select" name="sort">
+          {% for value, label in [("date_desc","Newest"),("date_asc","Oldest"),("amount_desc","Amount high-low"),("amount_asc","Amount low-high"),("title_asc","Title A-Z")] %}
+            <option value="{{ value }}" {% if filters.get('sort', 'date_desc') == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Apply Filters</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('expense.index') }}">Clear All</a>
+      </div>
+
+    </div>
+  </form>
 
   <div class="card bb-card">
     <div class="card-body p-0">
