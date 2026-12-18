@@ -8,6 +8,7 @@ Every repository is already listed below, so nobody needs to edit this file.
 A repository is imported only when it is first requested, so a member's
 missing file does not break anyone else's pages.
 """
+
 import importlib
 
 _REGISTRY = {
@@ -23,6 +24,11 @@ _REGISTRY = {
     "invitation": ("repositories.invitation_repository", "InvitationRepository"),
     "notification": ("repositories.notification_repository", "NotificationRepository"),
     "notification_preference": ("repositories.notification_preference_repository", "NotificationPreferenceRepository"),
+
+    # Member 3 - Shared Bills
+    "shared_bill": ("repositories.shared_bill_repository", "SharedBillRepository"),
+    "bill_share": ("repositories.bill_share_repository", "BillShareRepository"),
+    "bill_comment": ("repositories.bill_comment_repository", "BillCommentRepository"),
 
     # Member 4
     "category": ("repositories.category_repository", "CategoryRepository"),

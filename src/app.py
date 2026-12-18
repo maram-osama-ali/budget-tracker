@@ -1,3 +1,4 @@
+﻿
 """BridgeBudget entry point (MVC with Flask Blueprints)."""
 
 from datetime import timedelta
@@ -13,6 +14,9 @@ from controllers.category_controller import category_bp
 from controllers.income_controller import income_bp
 from controllers.search_controller import search_bp
 from controllers.settlement_controller import settlement_bp
+from controllers.budget_controller import budget_bp
+from controllers.report_controller import report_bp
+from controllers.shared_bill_controller import bill_bp
 
 app = Flask(__name__)
 
@@ -31,6 +35,9 @@ for blueprint in (
     income_bp,
     search_bp,
     settlement_bp,
+    budget_bp,
+    report_bp,
+    bill_bp,
 ):
     app.register_blueprint(blueprint)
 
