@@ -48,3 +48,27 @@ def restore(backup_path, target_dir):
             )
 
     return True
+
+
+
+
+def restore_latest(backup_dir, target_dir):
+    """Restore data from the latest available backup."""
+
+    if not os.path.exists(backup_dir):
+        raise FileNotFoundError("Backup directory does not exist.")
+
+    backups = [
+        name for name in os.listdir(backup_dir)
+        if os.path.isdir(os.path.join(backup_dir, name))
+    ]
+
+    if not backups:
+        raise FileNotFoundError("No backups available.")
+
+    latest_backup = sorted(backups)[-1]
+    backup_path = os.path.join(backup_dir, latest_backup)
+
+    restore(backup_path, target_dir)
+
+    return backup_path
