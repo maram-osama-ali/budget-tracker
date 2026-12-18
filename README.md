@@ -62,7 +62,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs every test with coverage and bu
 |---|---|
 | `src/` | Application code: `models/`, `repositories/`, `controllers/`, `templates/`, `static/`, `seed/` |
 | `tests/` | Unit and integration tests |
-| `deployment/` | Backup and restore scripts |
+| `deployment/` | Deployment instructions (`deployment/README.md`), backup, restore and load-test scripts |
 | `docs/` | SRS, design document and final report |
 
 ## Documents
