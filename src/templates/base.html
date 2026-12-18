@@ -12,6 +12,7 @@
   {% block head %}{% endblock %}
 </head>
 <body>
+<a class="bb-skip-link" href="#main-content">Skip to main content</a>
 {% block body %}
   {% set full_name = session.get('full_name') or 'BridgeBudget user' %}
   {% set initials = full_name.split()[:2] | map('first') | join | upper %}
@@ -65,7 +66,7 @@
         </div>
       </header>
 
-      <main class="bb-content">
+      <main class="bb-content" id="main-content" tabindex="-1">
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% for category, message in messages %}
             <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">

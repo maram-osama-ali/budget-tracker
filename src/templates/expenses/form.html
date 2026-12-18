@@ -8,33 +8,33 @@
     <div class="card bb-card">
       <div class="card-body p-4">
 
-        <h2 class="mb-4 text-center">
+        <h1 class="h2 mb-4 text-center">
           {{ "Edit Expense" if mode == "edit" else "Add Expense" }}
-        </h2>
+        </h1>
 
         <form method="post" action="{{ url_for('expense.edit_expense', expense_id=expense_id) if mode == 'edit' else url_for('expense.add_expense') }}">
 
           <div class="mb-3">
-            <label class="form-label">Title</label>
-            <input type="text" class="form-control" name="title"
+            <label class="form-label" for="title">Title</label>
+            <input type="text" class="form-control" id="title" name="title"
                    value="{{ expense.title if expense else '' }}" required>
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Amount</label>
+            <label class="form-label" for="amount">Amount</label>
             <input type="number" class="form-control" step="0.01" min="0.01"
-                   name="amount" value="{{ expense.amount if expense else '' }}" required>
+                   id="amount" name="amount" value="{{ expense.amount if expense else '' }}" required>
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Date</label>
-            <input type="date" class="form-control" name="expense_date"
+            <label class="form-label" for="expense_date">Date</label>
+            <input type="date" class="form-control" id="expense_date" name="expense_date"
                    value="{{ expense.expense_date if expense else '' }}" required>
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Category</label>
-            <select class="form-select" name="category_id" required>
+            <label class="form-label" for="category_id">Category</label>
+            <select class="form-select" id="category_id" name="category_id" required>
               <option value="">Select category</option>
               {% for c in categories %}
                 <option value="{{ c.category_id }}" {% if expense and expense.category_id|string == c.category_id|string %}selected{% endif %}>
@@ -45,8 +45,8 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Payment Method</label>
-            <select class="form-select" name="payment_method" required>
+            <label class="form-label" for="payment_method">Payment Method</label>
+            <select class="form-select" id="payment_method" name="payment_method" required>
               {% for method in ("card", "cash", "bank_transfer") %}
                 <option value="{{ method }}" {% if expense and expense.payment_method == method %}selected{% endif %}>
                   {{ method }}
@@ -56,8 +56,8 @@
           </div>
 
           <div class="mb-4">
-            <label class="form-label">Note (optional)</label>
-            <input type="text" class="form-control" name="note"
+            <label class="form-label" for="note">Note (optional)</label>
+            <input type="text" class="form-control" id="note" name="note"
                    value="{{ expense.note if expense else '' }}">
           </div>
 
