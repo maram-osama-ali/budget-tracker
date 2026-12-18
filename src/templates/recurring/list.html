@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Recurring Expenses{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Recurring Expenses</h1>
+  <a class="btn btn-primary" href="{{ url_for('recurring.add') }}">+ Add Rule</a>
+</div>
+<div class="card bb-card">
+  <div class="card-body p-0">
+    <table class="table table-striped align-middle mb-0">
+      <thead>
+        <tr><th>Title</th><th class="text-end">Amount</th><th>Frequency</th><th>Next</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in rules %}
+        <tr>
+          <td>{{ r.title }}</td>
+          <td class="text-end">{{ "%.2f"|format(r.amount) }}</td>
+          <td>{{ r.frequency }}</td>
+          <td>{{ r.next_date }}</td>
+          <td>{{ r.status }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('recurring.edit', rule_id=r.id) }}">Edit</a>
+            {% if r.status == "active" %}
+            <form method="post" action="{{ url_for('recurring.pause', rule_id=r.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-outline-warning">Pause</button>
+            </form>
+            {% elif r.status == "paused" %}
+            <form method="post" action="{{ url_for('recurring.resume', rule_id=r.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-outline-success">Resume</button>
+            </form>
+            {% endif %}
+            {% if r.status != "stopped" %}
+            <form method="post" action="{{ url_for('recurring.stop', rule_id=r.id) }}" class="d-inline" onsubmit="return confirm('Stop this rule?');">
+              <button class="btn btn-sm btn-outline-danger">Stop</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-3">No recurring expenses.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
