@@ -1,7 +1,7 @@
 import csv
 import pytest
 from unittest.mock import patch
-
+import io
 from repositories.repository_factory import RepositoryFactory
 from repositories.expense_repository import ExpenseRepository
 
@@ -137,3 +137,30 @@ def test_integration_shared_bill_cannot_be_deleted(client, csv_path):
     client.post("/expenses/1/delete")
     rows = CsvFileManager(csv_path).read_all("expenses")
     assert rows[0]["is_deleted"] == "0"
+
+
+def test_integration_add_expense_with_receipt(client, csv_path, tmp_path):
+    receipts_dir = tmp_path / "receipts"
+
+    data = {
+        **FORM,
+        "receipt": (io.BytesIO(b"fake image content"), "receipt.jpg"),
+    }
+
+    with patch(
+        "controllers.expense_controller.config.RECEIPTS_FOLDER",
+        str(receipts_dir)
+    ):
+        response = client.post(
+            "/expenses/add",
+            data=data,
+            content_type="multipart/form-data"
+        )
+
+    assert response.status_code == 302
+
+    rows = CsvFileManager(csv_path).read_all("expenses")
+
+    assert len(rows) == 1
+    assert rows[0]["receipt_path"].startswith("uploads/receipts/")
+    assert len(list(receipts_dir.iterdir())) == 1
