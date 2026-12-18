@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Savings goals{% endblock %}
+
+{% block content %}
+<div class="bb-page-header">
+  <div>
+    <h1>Savings goals</h1>
+    <p>Save step by step for the things you want.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('goal.add') }}">+ Add goal</a>
+</div>
+
+{% if goals %}
+<div class="row g-3">
+  {% for goal in goals %}
+  <div class="col-md-6">
+    <div class="card bb-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <h2 class="h5 mb-0">{{ goal.name }}</h2>
+            {% if goal.target_date %}<div class="small text-muted">By {{ goal.target_date }}</div>{% endif %}
+          </div>
+          {% if goal.is_completed() %}<span class="badge text-bg-success">Completed</span>{% endif %}
+        </div>
+        <div class="progress mb-1" role="progressbar" aria-label="{{ goal.name }} saved" aria-valuenow="{{ goal.percent() }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar bg-success" style="width: {{ [goal.percent(), 100]|min }}%"></div>
+        </div>
+        <div class="d-flex justify-content-between small text-muted mb-3">
+          <span>{{ "%.2f"|format(goal.saved_amount) }} of {{ "%.2f"|format(goal.target_amount) }} ({{ goal.percent() }}%)</span>
+          <span>{{ "%.2f"|format(goal.remaining()) }} left</span>
+        </div>
+        <form class="d-flex gap-2 mb-2" method="post" action="{{ url_for('goal.add_money', goal_id=goal.goal_id) }}">
+          <label class="visually-hidden" for="amount-{{ goal.goal_id }}">Amount to add to {{ goal.name }}</label>
+          <input class="form-control form-control-sm" type="number" step="0.01" min="0.01" id="amount-{{ goal.goal_id }}" name="amount" placeholder="Amount" required>
+          <button class="btn btn-sm btn-primary text-nowrap" type="submit">Add money</button>
+        </form>
+        <div class="d-flex gap-2">
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('goal.edit', goal_id=goal.goal_id) }}">Edit</a>
+          <form method="post" action="{{ url_for('goal.delete', goal_id=goal.goal_id) }}" onsubmit="return confirm('Delete this goal?');">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card bb-card"><div class="card-body">
+  <p class="text-muted mb-0">You don't have any savings goals yet.</p>
+</div></div>
+{% endif %}
+{% endblock %}
