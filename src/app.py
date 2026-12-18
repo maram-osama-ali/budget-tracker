@@ -1,5 +1,6 @@
 """BridgeBudget application factory (MVC with Flask Blueprints)."""
 
+import os
 from datetime import timedelta
 
 from flask import (
@@ -37,6 +38,9 @@ def create_app(config_class=None, test_config=None):
 
     if config_class is None:
         config_class = config.DevelopmentConfig
+
+    if hasattr(config_class, "validate"):
+        config_class.validate()
 
     app.config.from_object(config_class)
 
@@ -95,8 +99,7 @@ def create_app(config_class=None, test_config=None):
     return app
 
 
-# Keep compatibility with the existing project entry point.
-app = create_app()
+app = create_app(config.ProductionConfig if os.environ.get("APP_ENV") == "production" else None)
 
 
 if __name__ == "__main__":

@@ -43,10 +43,20 @@ def test_testing_config():
     assert app.config["DEBUG"] is False
 
 
-def test_production_config():
+def test_production_config(monkeypatch):
     from config import ProductionConfig
 
+    monkeypatch.setattr(ProductionConfig, "SECRET_KEY", "production-key")
     app = create_app(ProductionConfig)
 
     assert app.config["DEBUG"] is False
     assert app.config["TESTING"] is False
+
+
+def test_production_needs_secret_key(monkeypatch):
+    import pytest
+    from config import ProductionConfig
+
+    monkeypatch.setattr(ProductionConfig, "SECRET_KEY", None)
+    with pytest.raises(RuntimeError):
+        create_app(ProductionConfig)
