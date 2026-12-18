@@ -198,3 +198,9 @@ def test_profile_update_password_change_and_export(client):
     response = client.get("/profile/export-data")
     assert response.status_code == 200
     assert "Carrefour groceries" in response.data.decode("utf-8")
+
+
+def test_profile_page_links_to_change_password_and_export(client):
+    page = client.get("/profile/").get_data(as_text=True)
+    assert "/profile/change-password" in page
+    assert "/profile/export-data" in page
