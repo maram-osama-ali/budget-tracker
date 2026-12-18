@@ -45,7 +45,7 @@ SRS criteria: at least 4 of 5 first-time users add an expense without help withi
 
 | User | Time (s) | Needed help? | Success (≤ 60 s, no help) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | < 60 | No | Yes |
 | 2 | | | |
 | 3 | | | |
 | 4 | | | |
@@ -85,18 +85,18 @@ All pairs are ≥ 4.5 : 1.
 
 | Step | Works by keyboard? |
 |---|---|
-| Log in | |
-| Open Expenses from the menu | |
-| Fill and save the add-expense form | |
+| Log in | Yes |
+| Open Expenses from the menu | Yes |
+| Fill and save the add-expense form | Yes |
 
 **E. Screen sizes.** Chrome DevTools → device toolbar → widths 360, 768, 1280 and 1920 px on the Budgets and Reports pages. Pass if there is no horizontal scroll bar.
 
 | Width | Budgets | Reports |
 |---|---|---|
-| 360 | | |
-| 768 | | |
-| 1280 | | |
-| 1920 | | |
+| 360 | Yes | Yes |
+| 768 | Yes | Yes |
+| 1280 | Yes | Yes |
+| 1920 | Yes | Yes |
 
 Changes made for NFR-4: the Expenses list and Add expense form scored 84 and 83 because their labels were not linked to their fields, the add form had no `<h1>` and the actions column had an empty header; every label now has `for` and every field an `id`, the form title is an `<h1>`, and the empty header reads "Actions" for screen readers. Also a "Skip to main content" link at the top of every page, a visible focus outline on sidebar links, every form field has a `<label>`, every progress bar has an `aria-label`, status is shown by text as well as colour (for example "1500.00 over"), and delete asks for confirmation.
 
