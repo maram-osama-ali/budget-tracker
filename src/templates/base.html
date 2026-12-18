@@ -12,6 +12,7 @@
   {% block head %}{% endblock %}
 </head>
 <body>
+<a class="bb-skip-link" href="#main-content">Skip to main content</a>
 {% block body %}
   {% set full_name = session.get('full_name') or 'BridgeBudget user' %}
   {% set initials = full_name.split()[:2] | map('first') | join | upper %}
@@ -29,10 +30,15 @@
           <a class="bb-nav-link {% if request.blueprint == 'expense' %}active{% endif %}" href="{{ url_for('expense.index') }}"><span class="bb-nav-box"></span>Expenses</a>
           <a class="bb-nav-link {% if request.blueprint == 'income' %}active{% endif %}" href="{{ url_for('income.index') }}"><span class="bb-nav-box"></span>Income</a>
           <a class="bb-nav-link {% if request.blueprint == 'category' %}active{% endif %}" href="{{ url_for('category.index') }}"><span class="bb-nav-box"></span>Categories</a>
+          <a class="bb-nav-link {% if request.blueprint == 'budget' %}active{% endif %}" href="{{ url_for('budget.index') }}"><span class="bb-nav-box"></span>Budgets</a>
+          <a class="bb-nav-link {% if request.blueprint == 'report' %}active{% endif %}" href="{{ url_for('report.index') }}"><span class="bb-nav-box"></span>Reports</a>
+          <a class="bb-nav-link {% if request.blueprint == 'goal' %}active{% endif %}" href="{{ url_for('goal.index') }}"><span class="bb-nav-box"></span>Goals</a>
           <a class="bb-nav-link {% if request.blueprint == 'search' %}active{% endif %}" href="{{ url_for('search.index') }}"><span class="bb-nav-box"></span>Search</a>
           <a class="bb-nav-link {% if request.blueprint == 'group' %}active{% endif %}" href="{{ url_for('group.index') }}"><span class="bb-nav-box"></span>Groups</a>
           <a class="bb-nav-link {% if request.blueprint == 'notification' %}active{% endif %}" href="{{ url_for('notification.index') }}"><span class="bb-nav-box"></span>Notifications</a>
           <a class="bb-nav-link {% if request.blueprint == 'profile' %}active{% endif %}" href="{{ url_for('profile.index') }}"><span class="bb-nav-box"></span>Profile</a>
+          <a class="bb-nav-link {% if request.blueprint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.index') }}"><span class="bb-nav-box"></span>Dashboard</a>
+          
         </nav>
 
         <div class="bb-user">
@@ -61,7 +67,7 @@
         </div>
       </header>
 
-      <main class="bb-content">
+      <main class="bb-content" id="main-content" tabindex="-1">
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% for category, message in messages %}
             <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
