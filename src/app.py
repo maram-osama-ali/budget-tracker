@@ -29,12 +29,16 @@ from controllers.goal_controller import goal_bp
 from controllers.shared_bill_controller import bill_bp
 
 
-def create_app(test_config=None):
+def create_app(config_class=None, test_config=None):
     """Create and configure the Flask application."""
 
     app = Flask(__name__)
 
-    app.config["SECRET_KEY"] = config.SECRET_KEY
+    if config_class is None:
+        config_class = config.DevelopmentConfig
+
+    app.config.from_object(config_class)
+
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(
         minutes=config.SESSION_TIMEOUT_MINUTES
     )
