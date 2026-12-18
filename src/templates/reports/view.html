@@ -105,6 +105,32 @@
       {% endif %}
     </div></div>
   </div>
+
+  <div class="col-12">
+    <div class="card bb-card"><div class="card-body">
+      <h2 class="h5 mb-3">Group balances</h2>
+      {% if summary.group_balances %}
+      <table class="table table-sm align-middle mb-0">
+        <tbody>
+          {% for item in summary.group_balances %}
+          <tr>
+            <td>{{ item.group }}</td>
+            {% if item.balance > 0 %}
+            <td class="text-end amount-positive">You are owed {{ "{:,.2f}".format(item.balance) }}</td>
+            {% elif item.balance < 0 %}
+            <td class="text-end text-danger">You owe {{ "{:,.2f}".format(-item.balance) }}</td>
+            {% else %}
+            <td class="text-end text-muted">Settled</td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="text-muted mb-0">No group balances.</p>
+      {% endif %}
+    </div></div>
+  </div>
 </div>
 
 <a class="btn btn-link px-0 mt-3" href="{{ url_for('report.index') }}">Back to reports</a>

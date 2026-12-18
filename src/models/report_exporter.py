@@ -26,6 +26,8 @@ def report_rows(report):
         rows.append(["Budget", f"{item['month']} {item['name']}", f"{item['spent']:.2f} of {item['limit']:.2f} ({item['percent']}%)"])
     for item in summary["top_expenses"]:
         rows.append(["Top expense", f"{item['date']} {item['title']}", f"{item['amount']:.2f}"])
+    for item in summary.get("group_balances", []):
+        rows.append(["Group balance", item["group"], f"{item['balance']:.2f}"])
     return rows
 
 
